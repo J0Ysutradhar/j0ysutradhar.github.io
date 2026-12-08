@@ -14,6 +14,12 @@ export default {
           mute: '#757575'
         }
       },
+      opacity: {
+        72: '0.72'
+      },
+      contrast: {
+        110: '1.1'
+      },
       boxShadow: {
         none: 'none'
       },
