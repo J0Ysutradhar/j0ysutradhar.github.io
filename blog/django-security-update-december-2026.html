@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Django's 2 December 2026 security release fixes Django4Shell (CVE-2026-124827) and a 9.8 SQL injection. A Django backend engineer explains who is affected, which version to install, and the upgrade checklist I ran on my own apps." />
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+  <link rel="canonical" href="https://joysutradhar.pro.bd/blog/django-security-update-december-2026.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Joy Sutradhar Portfolio" />
+  <meta property="og:title" content="Django Security Update December 2026: Django4Shell Explained and How to Upgrade" />
+  <meta property="og:description" content="Django's 2 December 2026 security release fixes Django4Shell (CVE-2026-124827) and a 9.8 SQL injection. Who is affected, which version to install, and the checklist I ran on my own apps." />
+  <meta property="og:url" content="https://joysutradhar.pro.bd/blog/django-security-update-december-2026.html" />
+  <meta property="og:image" content="https://joysutradhar.pro.bd/og-image.svg" />
+  <meta property="og:image:alt" content="Joy Sutradhar on the Django December 2026 security update" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Django Security Update December 2026: Django4Shell Explained and How to Upgrade" />
+  <meta name="twitter:description" content="Django's 2 December 2026 security release fixes Django4Shell and a 9.8 SQL injection. Who is affected, which version to install, and the checklist I ran on my own apps." />
+  <meta name="twitter:image" content="https://joysutradhar.pro.bd/og-image.svg" />
+  <meta name="twitter:image:alt" content="Joy Sutradhar on the Django December 2026 security update" />
+  <title>Django Security Update December 2026: Django4Shell Explained and How to Upgrade</title>
+  <link rel="stylesheet" href="../assets/css/tailwind.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
+  <style>body{font-family:Inter,Arial,Helvetica,sans-serif}</style>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "https://joysutradhar.pro.bd/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Blog",
+              "item": "https://joysutradhar.pro.bd/blog/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "Django Security Update December 2026",
+              "item": "https://joysutradhar.pro.bd/blog/django-security-update-december-2026.html"
+            }
+          ]
+        },
+        {
+          "@type": "BlogPosting",
+          "headline": "Django Security Update December 2026: Django4Shell Explained and How to Upgrade",
+          "description": "Django's 2 December 2026 security release fixes Django4Shell (CVE-2026-124827) and a 9.8 SQL injection. Who is affected, which version to install, and the upgrade checklist I ran on my own apps.",
+          "author": {"@id": "https://joysutradhar.pro.bd/#person"},
+          "publisher": {"@id": "https://joysutradhar.pro.bd/#person"},
+          "datePublished": "2026-12-09T00:00:00+06:00",
+          "dateModified": "2026-12-09T00:00:00+06:00",
+          "mainEntityOfPage": "https://joysutradhar.pro.bd/blog/django-security-update-december-2026.html",
+          "image": "https://joysutradhar.pro.bd/joy.webp",
+          "keywords": "Django security update December 2026, Django4Shell, CVE-2026-124827, CVE-2026-132092, Django upgrade, GeoDjango, Django security release",
+          "articleSection": "Django",
+          "about": {"@id": "https://joysutradhar.pro.bd/#person"},
+          "inLanguage": "en"
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Is Django4Shell a risk for every Django website?",
+              "acceptedAnswer": {"@type": "Answer", "text": "No. The remote-code-execution path needs GeoDjango on PostGIS with a RasterField that untrusted input can reach. But the same December 2026 release also fixes a SQL injection in core Django, so every Django app on an affected version should upgrade regardless."}
+            },
+            {
+              "@type": "Question",
+              "name": "Which Django version should I install after the December 2026 security update?",
+              "acceptedAnswer": {"@type": "Answer", "text": "Install the fixed release for your series: Django 6.1.4 if you are on 6.1, 6.0.11 if you are on 6.0, or 5.2.20 if you are on the 5.2 LTS series. Do not jump series just to patch — take the patch release for the series you already run."}
+            },
+            {
+              "@type": "Question",
+              "name": "Do I need to restart my server after upgrading Django?",
+              "acceptedAnswer": {"@type": "Answer", "text": "Yes. Installing the new package changes nothing until every process reloads it: restart Gunicorn or uWSGI, Celery workers, and any scheduled jobs, and rebuild Docker images that bundle the old Django version."}
+            },
+            {
+              "@type": "Question",
+              "name": "I am still on Django 4.2. Am I safe from Django4Shell?",
+              "acceptedAnswer": {"@type": "Answer", "text": "No fixed release exists for Django 4.2, 5.0 or 5.1. Django did not evaluate those unsupported series and says they may also be affected. The only fix is to upgrade to a supported series, ideally the 5.2 LTS."}
+            },
+            {
+              "@type": "Question",
+              "name": "How do I check which Django version I am running?",
+              "acceptedAnswer": {"@type": "Answer", "text": "Run python -m django --version in the project's virtual environment, or pip show django. Check every place Django runs — your laptop, the server, and inside Docker images — because the version on disk and the version in production are often different."}
+            }
+          ]
+        }
+      ]
+    }
+  </script>
+</head>
+<body class="bg-white text-nvidia-body antialiased">
+  <header class="border-b border-nvidia-hairline bg-white">
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
+      <a href="/" class="text-base font-extrabold tracking-tight text-nvidia-black">Joy Sutradhar</a>
+      <nav aria-label="Site" class="flex flex-wrap gap-4 text-sm font-semibold text-nvidia-black">
+        <a href="/" class="transition-colors hover:text-nvidia-green">Home</a>
+        <a href="/about.html" class="transition-colors hover:text-nvidia-green">About</a>
+        <a href="/services/" class="transition-colors hover:text-nvidia-green">Services</a>
+        <a href="/blog/" class="transition-colors hover:text-nvidia-green">Blog</a>
+        <a href="/resume.html" class="transition-colors hover:text-nvidia-green">Résumé</a>
+        <a href="/#contact" class="transition-colors hover:text-nvidia-green">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <article class="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
+    <nav aria-label="Breadcrumb" class="text-sm text-nvidia-mute">
+      <a href="../index.html" class="font-semibold uppercase tracking-[0.2em] text-nvidia-black">Home</a>
+      <span class="mx-2">/</span>
+      <a href="index.html" class="font-semibold uppercase tracking-[0.2em] text-nvidia-black">Blog</a>
+      <span class="mx-2">/</span>
+      <span class="font-semibold uppercase tracking-[0.2em] text-nvidia-mute">Django security</span>
+    </nav>
+    <p class="text-[11px] font-bold uppercase tracking-[0.3em] text-nvidia-green">Django security</p>
+    <h1 class="mt-3 text-4xl font-extrabold tracking-tight text-nvidia-black sm:text-5xl">Django Security Update December 2026: Django4Shell Explained and How to Upgrade</h1>
+    <p class="mt-3 text-xs font-bold uppercase tracking-[0.2em] text-nvidia-mute">Published 9 Dec 2026 · By Joy Sutradhar</p>
+    <p class="mt-4 text-base leading-7">The Django security update of December 2026 is one of those releases you should install before you finish reading about it. On 2 December, Django shipped 6.1.4, 6.0.11 and 5.2.20, fixing seven security issues — including Django4Shell, a GeoDjango file-write flaw that can lead to remote code execution, and a separate SQL injection scored 9.8 out of 10. I am Joy Sutradhar, a Django backend engineer in Bangladesh and a Software Engineer and Mentor at Fridaysoft, and this is the plain-language version of that release: what the bugs actually are, who is really affected, and the exact checklist I ran on my own apps the week it came out.</p>
+
+    <section class="mt-10 border border-nvidia-hairline bg-nvidia-soft p-6">
+      <h2 class="text-xl font-bold text-nvidia-black">The short version</h2>
+      <p class="mt-3 text-base leading-7"><strong>Upgrade Django to the fixed release for your series — 6.1.4, 6.0.11 or 5.2.20 — then restart every worker and rebuild your Docker images.</strong> Django4Shell (CVE-2026-124827) needs GeoDjango with a <code>RasterField</code> on PostGIS, so most apps cannot be hit by that path — but the SQL injection (CVE-2026-132092) sits in core Django, which is why the upgrade applies to everyone on an affected version. If you run Django 4.2, 5.0 or 5.1, there is no patch for you: those series are unsupported and may also be affected, so plan a move to a supported series.</p>
+      <table class="mt-4 w-full text-left text-sm leading-7">
+        <thead><tr><th class="pr-4 font-bold text-nvidia-black">Your Django series</th><th class="font-bold text-nvidia-black">Install this</th></tr></thead>
+        <tbody>
+          <tr><td class="pr-4">6.1.x (before 6.1.4)</td><td><strong>6.1.4</strong></td></tr>
+          <tr><td class="pr-4">6.0.x (before 6.0.11)</td><td><strong>6.0.11</strong></td></tr>
+          <tr><td class="pr-4">5.2.x LTS (before 5.2.20)</td><td><strong>5.2.20</strong></td></tr>
+          <tr><td class="pr-4">4.2, 5.0, 5.1</td><td>No fixed release — upgrade to a supported series</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="mt-10 space-y-6">
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">What is Django4Shell?</h2>
+        <p class="mt-3 text-base leading-7">Django4Shell is the nickname for CVE-2026-124827, a flaw in GeoDjango — Django's geographic-data toolkit. It lives in <code>RasterField</code>, the field that stores raster images in a PostGIS database. When a raster definition is assigned to that field, Django passes parts of it to GDAL, the library that reads and writes geographic data. The bug is that a user-controlled <code>name</code> value combined with a non-default <code>driver</code> could make GDAL write a file to a location the attacker chooses, instead of a location the application intended.</p>
+        <p class="mt-3 text-base leading-7">A file write on its own is already bad. It becomes remote code execution when the written file lands somewhere Python will load on the next process start — the researcher's write-up describes a path from a form submission by a permitted user to code execution that way. That is why the flaw got a dramatic name. But the name is also why it is easy to overstate: the RCE path needs a specific stack. Your app must run GeoDjango on PostGIS, have a model with a <code>RasterField</code>, let untrusted input reach that field — typically through the admin, a <code>ModelForm</code> or a writable serializer — and use a raster driver that writes files. If any one of those is missing, this particular bug cannot reach you.</p>
+        <p class="mt-3 text-base leading-7">On severity, keep the numbers straight, because several articles mix them up. Django rates Django4Shell <strong>High</strong>, and the CVE record carries a CVSS 3.1 score of <strong>8.8</strong>. Some coverage cites 9.0. The 9.8 figure you may have seen belongs to a different bug in the same release — the SQL injection below — not to Django4Shell. As of 2 December, no in-the-wild exploitation had been reported for either flaw, and neither was listed in CISA's Known Exploited Vulnerabilities catalogue. That is reassuring, but it is not a reason to wait: security releases exist precisely so you patch before that status changes.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">The bug most Django apps should actually worry about</h2>
+        <p class="mt-3 text-base leading-7">CVE-2026-132092 is a SQL injection in Django's <code>range</code> and <code>in</code> lookups, and it is the more important of the two headline bugs for most teams — including mine. The CVE record scores it CVSS 3.1 <strong>9.8, Critical</strong>, and Django rates it High. Unlike Django4Shell, it lives in core Django, not in an optional contrib module, so the pool of potentially affected apps is far larger.</p>
+        <p class="mt-3 text-base leading-7">It is also narrower than the score suggests. Exploitation needs queries that use <code>__range</code> with more than two values, or <code>__in</code> with a bilateral transform, together with an alias or a key transform that contains a percent sign. In practice that means an endpoint where a client can influence field names or JSON key paths — the kind of flexible filtering or reporting API that many real products have. If your queries are all fixed field names with validated parameters, you are probably not exposed. "Probably" is doing a lot of work there, though: auditing every queryset in a large codebase for that pattern takes longer than upgrading, which is the point. The patch is the audit.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">What else the release fixes</h2>
+        <p class="mt-3 text-base leading-7">The December release fixes seven issues in total. Django rates two of them High — the two above — one Moderate and four Low. The one worth knowing by name is CVE-2026-125673, a cache-poisoning flaw in Django's cache middleware. After you upgrade, clear the caches that middleware filled, because the fix does not invalidate entries that were already poisoned. The remaining four are lower-severity issues; they still deserve the upgrade, but they are not the reason to hurry. The two High issues are.</p>
+        <p class="mt-3 text-base leading-7">One more piece of context: Django4Shell is the third fix in a chain. Django patched related GDAL handling in August (CVE-2026-15307) and again in October (CVE-2026-87890), and the December flaw sits on the field-assignment path those fixes did not cover. The researcher describes it that way; Django's own advisory does not use the "incomplete fix" language. Either way, the practical lesson is the same — if you patched in August and felt done, you were not. December's release is the one that closes this door.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">Am I affected? Three checks, in order</h2>
+        <p class="mt-3 text-base leading-7">Work through these before you decide how urgent this is for your app. You only need the first check to justify upgrading; the other two tell you how exposed you were.</p>
+        <p class="mt-3 text-base leading-7"><strong>1. Check your Django version everywhere it runs.</strong> Run <code>python -m django --version</code> in the project's virtual environment, or <code>pip show django</code>. Then check the places people forget: the server, the staging environment, and inside every Docker image. The version on your laptop is not the version in production, and a security update on a developer's laptop does not update a running container. Anything below 6.1.4, 6.0.11 or 5.2.20 in its series needs the upgrade.</p>
+        <p class="mt-3 text-base leading-7"><strong>2. Search your code for <code>RasterField</code>.</strong> A quick <code>grep -r "RasterField" --include="*.py" .</code> and a check for <code>django.contrib.gis</code> in <code>INSTALLED_APPS</code> tells you whether the Django4Shell path exists in your project at all. If there is no <code>RasterField</code> anywhere, that path is closed — but the SQL injection in core Django still applies, so upgrade anyway.</p>
+        <p class="mt-3 text-base leading-7"><strong>3. Look for the SQL injection pattern.</strong> Search for <code>__range</code> and <code>__in</code> lookups in views and API filters, and check whether any of them take field names, aliases or JSON key paths from the request. Endpoints that let clients choose sort fields, filter keys or report columns are the ones to review first. If you find user-controlled keys flowing into a queryset, that endpoint goes to the top of your test list after the upgrade.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">How to upgrade: the checklist I used</h2>
+        <p class="mt-3 text-base leading-7">This is the order I followed on my own projects, and it is the order I recommend. It is deliberately boring — security upgrades should be boring.</p>
+        <p class="mt-3 text-base leading-7"><strong>Pin the fixed version for your branch.</strong> Update your requirements file, then install it. Use the line that matches the series you are on:</p>
+        <pre class="mt-3 overflow-x-auto border border-nvidia-hairline bg-nvidia-soft p-4 text-sm leading-7"><code>pip install "Django==6.1.4"   # Django 6.1 series
+pip install "Django==6.0.11"  # Django 6.0 series
+pip install "Django==5.2.20"  # Django 5.2 LTS series</code></pre>
+        <p class="mt-3 text-base leading-7"><strong>Rebuild your lock file and your images.</strong> If you use pip-tools, Poetry or uv, regenerate the lock file so the pinned version is what actually deploys. Then rebuild every container image that bundles Django — upgrading on a laptop fixes nothing inside an image that still contains the old version.</p>
+        <p class="mt-3 text-base leading-7"><strong>Restart every worker.</strong> A new package on disk does nothing until the processes using it reload. Restart Gunicorn or uWSGI, Celery workers, and any scheduled jobs or management commands running as long-lived processes. Then confirm the new version on each running instance, not just in the deploy log.</p>
+        <p class="mt-3 text-base leading-7"><strong>Run the test suite — including the GIS tests if you use GeoDjango.</strong> Patch releases are supposed to be safe, but the RasterField fix changes behaviour: the field now defaults to <code>editable=False</code>, so a <code>ModelForm</code> leaves it out unless you include it explicitly. If a form in your app relied on editing a raster field, that form will behave differently after the upgrade, and your tests should catch it before your users do.</p>
+        <p class="mt-3 text-base leading-7"><strong>Clear your caches.</strong> If you use Django's cache middleware, flush the caches it filled, because of the cache-poisoning fix mentioned above. And if you use Dependabot or pip-audit, do not wait for their alerts: the GitHub Advisory Database imported these as unreviewed advisories, so automated alerts may lag behind the release. Pin by version instead.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">What I checked on my own apps</h2>
+        <p class="mt-3 text-base leading-7">I run Django in production, so this release was not abstract for me. My main product, PagePilot — a Facebook Page automation SaaS — runs on Django with PostgreSQL and Redis, and I build client projects at Fridaysoft on the same stack. When the release landed on 2 December, I went through the same checks above on every app I am responsible for.</p>
+        <p class="mt-3 text-base leading-7">The honest result: none of my apps use GeoDjango or <code>RasterField</code>, so the Django4Shell path was never open to me. That did not make the release a non-event. The SQL injection sits in core Django, and my APIs have exactly the kind of flexible filtering where a user-controlled key could reach a queryset — so I upgraded every app to its branch's fixed release, rebuilt the images, restarted the workers, and re-ran the test suites. I also checked my staff accounts on the apps that expose an admin, because the Django4Shell path, where it exists at all, runs through a permitted user, not an anonymous visitor. The whole exercise took an afternoon. The alternative — explaining to a client why a known, patched vulnerability was still live on their app — would have taken much longer.</p>
+        <p class="mt-3 text-base leading-7">If you build with Django for clients, as I do, there is a second reason to move fast: your clients will read about "Django4Shell" in the news before they read your changelog. Being able to say "patched on 2 December, verified on every instance" is worth more than any explanation of CVSS scores. That is the standard I hold my own work to, and it is the standard I recommend in the <a class="font-bold text-nvidia-green underline" href="../services/django-app-development.html">Django app development</a> work I do at Fridaysoft.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">If you cannot upgrade today</h2>
+        <p class="mt-3 text-base leading-7">Django lists no workaround for these issues besides upgrading, and I will not invent one. But there are two interim controls that remove the default exposure while the upgrade is in flight. First, take every <code>RasterField</code> out of the places untrusted input can reach: exclude it from the admin, from each <code>ModelForm</code>, and from writable serializers — or declare the field with <code>editable=False</code>, which is the default the fixed releases adopt. Second, reduce what the process can write: run workers as a user that cannot write to the project directory or to <code>site-packages</code>, and review who has staff access to any site that uses raster fields, removing accounts you do not recognise. These are mitigations, not fixes. Treat them as a way to buy a day or two, not as a reason to skip the upgrade.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">The unsupported-version problem</h2>
+        <p class="mt-3 text-base leading-7">The uncomfortable part of this release is who it leaves behind. Django 4.2, 5.0 and 5.1 received no fixed versions. Django did not evaluate those series and says they may also be affected. If your app is still on one of them — and plenty of Bangladeshi business apps are, because they were built once and never revisited — there is no patch to install. The fix is a series upgrade, ideally to the 5.2 LTS, and that is a bigger job than a patch release: it means checking your dependencies, your Python version, and your deployment in one pass.</p>
+        <p class="mt-3 text-base leading-7">I understand why teams postpone that work. But every security release widens the gap between supported and unsupported Django, and this one is a clear example: a 9.8 SQL injection in core Django, fixed everywhere except the versions that never get fixes. If your app is on 4.2, use this release as the reason to schedule the upgrade now, while the decision is yours — not after an incident makes it for you. If you need help planning that move, my <a class="font-bold text-nvidia-green underline" href="../services/python-development.html">Python development</a> page describes how I approach upgrades and maintenance for existing Django apps.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">Frequently asked questions</h2>
+        <p class="mt-3 text-base leading-7"><strong>Is Django4Shell a risk for every Django website?</strong> No. The remote-code-execution path needs GeoDjango on PostGIS with a <code>RasterField</code> that untrusted input can reach. But the same release also fixes a SQL injection in core Django, so every Django app on an affected version should upgrade regardless.</p>
+        <p class="mt-3 text-base leading-7"><strong>Which Django version should I install?</strong> The fixed release for your series: 6.1.4 for Django 6.1, 6.0.11 for 6.0, or 5.2.20 for the 5.2 LTS. Do not jump series just to patch — take the patch release for the series you already run.</p>
+        <p class="mt-3 text-base leading-7"><strong>Do I need to restart my server after upgrading Django?</strong> Yes. Installing the new package changes nothing until every process reloads it: restart Gunicorn or uWSGI, Celery workers, and any scheduled jobs, and rebuild Docker images that bundle the old version.</p>
+        <p class="mt-3 text-base leading-7"><strong>I am still on Django 4.2. Am I safe?</strong> There is no fixed release for 4.2, 5.0 or 5.1, and Django says those series may also be affected. The only fix is to upgrade to a supported series, ideally the 5.2 LTS.</p>
+        <p class="mt-3 text-base leading-7"><strong>How do I check my Django version?</strong> Run <code>python -m django --version</code> in the project's virtual environment, or <code>pip show django</code>. Check every place Django runs — your laptop, the server, and inside Docker images — because the version on disk and the version in production are often different.</p>
+      </div>
+    </section>
+
+    <section class="mt-10 border border-nvidia-hairline bg-nvidia-soft p-6">
+      <h2 class="text-2xl font-bold text-nvidia-black">Related topics</h2>
+      <div class="mt-4 flex flex-wrap gap-3">
+        <a href="django-developer.html" class="border border-nvidia-hairline bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.18em] text-nvidia-black">Django developer</a>
+        <a href="backend-engineer-in-dhaka.html" class="border border-nvidia-hairline bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.18em] text-nvidia-black">Backend engineer in Dhaka</a>
+        <a href="joy-sutradhar.html" class="border border-nvidia-hairline bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.18em] text-nvidia-black">Who is Joy Sutradhar</a>
+      </div>
+      <p class="mt-4 text-sm leading-7">Further reading: a clear independent write-up of Django4Shell and what to do about it is on <a class="font-bold text-nvidia-green underline" href="https://dev.to/epifive/django4shell-cve-2026-124827-geodjango-rasterfield-rce-what-to-do-46g0">Dev.to</a>, and the security research team at Orca published a detailed <a class="font-bold text-nvidia-green underline" href="https://orca.security/resources/research/django4shell-cve-2026-124827-critical-geodjango-rasterfield-flaw-enables-remote-code-execution/">Django4Shell analysis</a>. My full background is on my <a class="font-bold text-nvidia-green underline" href="../about.html">About page</a>.</p>
+    </section>
+
+    <div class="mt-10 flex flex-wrap gap-3">
+      <a href="index.html" class="inline-flex items-center border border-nvidia-green bg-nvidia-green px-4 py-3 text-sm font-bold uppercase tracking-[0.2em] text-black">Back to blog</a>
+      <a href="../index.html#contact" class="inline-flex items-center border border-nvidia-hairline px-4 py-3 text-sm font-bold uppercase tracking-[0.2em] text-nvidia-black">Contact Joy</a>
+    </div>
+  </article>
+  <footer class="border-t border-nvidia-hairline bg-white">
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-nvidia-mute sm:px-6 lg:px-8">
+      <p>© 2026 Joy Sutradhar. All rights reserved.</p>
+      <nav aria-label="Footer" class="flex flex-wrap gap-4 font-semibold text-nvidia-black">
+        <a href="/" class="transition-colors hover:text-nvidia-green">Home</a>
+        <a href="/about.html" class="transition-colors hover:text-nvidia-green">About</a>
+        <a href="/services/" class="transition-colors hover:text-nvidia-green">Services</a>
+        <a href="/blog/" class="transition-colors hover:text-nvidia-green">Blog</a>
+        <a href="/resume.html" class="transition-colors hover:text-nvidia-green">Résumé</a>
+        <a href="/#contact" class="transition-colors hover:text-nvidia-green">Contact</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
