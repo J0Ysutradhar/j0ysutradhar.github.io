@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="n8n v3 upgrade guide: n8n 3 became the stable Docker tag on 1 December 2026, removed legacy nodes, made self-hosting Docker-only, and cut the Code node timeout to 60 seconds. A working n8n developer explains what breaks and the checklist I use before upgrading." />
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+  <link rel="canonical" href="https://joysutradhar.pro.bd/blog/n8n-v3-upgrade.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Joy Sutradhar Portfolio" />
+  <meta property="og:title" content="n8n v3 Upgrade: What Breaks, What Changed, and My Self-Hosting Checklist" />
+  <meta property="og:description" content="n8n v3 is now the stable release and Docker-only. Removed nodes, the 60-second Code node limit, and the binaryData rename — what breaks, and the upgrade checklist I use on my own instances." />
+  <meta property="og:url" content="https://joysutradhar.pro.bd/blog/n8n-v3-upgrade.html" />
+  <meta property="og:image" content="https://joysutradhar.pro.bd/og-image.svg" />
+  <meta property="og:image:alt" content="Joy Sutradhar on the n8n v3 upgrade" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="n8n v3 Upgrade: What Breaks, What Changed, and My Self-Hosting Checklist" />
+  <meta name="twitter:description" content="n8n v3 is now the stable release and Docker-only. Removed nodes, the 60-second Code node limit, and the binaryData rename — what breaks, and the upgrade checklist I use on my own instances." />
+  <meta name="twitter:image" content="https://joysutradhar.pro.bd/og-image.svg" />
+  <meta name="twitter:image:alt" content="Joy Sutradhar on the n8n v3 upgrade" />
+  <title>n8n v3 Upgrade: What Breaks, What Changed, and My Self-Hosting Checklist</title>
+  <link rel="stylesheet" href="../assets/css/tailwind.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
+  <style>body{font-family:Inter,Arial,Helvetica,sans-serif}</style>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "https://joysutradhar.pro.bd/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Blog",
+              "item": "https://joysutradhar.pro.bd/blog/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "n8n v3 Upgrade",
+              "item": "https://joysutradhar.pro.bd/blog/n8n-v3-upgrade.html"
+            }
+          ]
+        },
+        {
+          "@type": "BlogPosting",
+          "headline": "n8n v3 Upgrade: What Breaks, What Changed, and My Self-Hosting Checklist",
+          "description": "n8n v3 is now the stable release and Docker-only. Removed nodes, the 60-second Code node limit, and the binaryData rename — what breaks, and the upgrade checklist I use on my own instances.",
+          "author": {"@id": "https://joysutradhar.pro.bd/#person"},
+          "publisher": {"@id": "https://joysutradhar.pro.bd/#person"},
+          "datePublished": "2026-12-10T00:00:00+06:00",
+          "dateModified": "2026-12-10T00:00:00+06:00",
+          "mainEntityOfPage": "https://joysutradhar.pro.bd/blog/n8n-v3-upgrade.html",
+          "image": "https://joysutradhar.pro.bd/joy.webp",
+          "keywords": "n8n v3 upgrade, upgrade n8n to v3, self-host n8n Docker, n8n 3 breaking changes, n8n 3.4, n8n migration report, n8n Docker upgrade",
+          "articleSection": "Automation",
+          "about": {"@id": "https://joysutradhar.pro.bd/#person"},
+          "inLanguage": "en"
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Should I upgrade to n8n v3 now?",
+              "acceptedAnswer": {"@type": "Answer", "text": "If you self-host with Docker and your Migration Report is clean, yes — v3 has been the stable release since 1 December 2026, and 2.x only gets security and critical fixes until at least 1 December 2027. If you still use removed nodes or run n8n with npm, fix those first and stay on a pinned 2.x image until you are ready."}
+            },
+            {
+              "@type": "Question",
+              "name": "Can I go back to n8n 2 after upgrading to v3?",
+              "acceptedAnswer": {"@type": "Answer", "text": "Not by changing the image tag alone. The v3 upgrade runs database migrations that do not reverse. The only reliable way back is restoring a full backup of your n8n volume (and a database dump if you use PostgreSQL) taken before the upgrade."}
+            },
+            {
+              "@type": "Question",
+              "name": "Why did my n8n workflows break after a docker compose pull?",
+              "acceptedAnswer": {"@type": "Answer", "text": "Because the latest and stable Docker tags moved to n8n v3 on 1 December 2026. An unpinned image silently jumped a major version, and v3 removes legacy nodes such as Function and Cron, so workflows using them fail with Unrecognized node type. Pin n8nio/n8n:2 to stay on 2.x, restore your backup, and plan the upgrade deliberately."}
+            },
+            {
+              "@type": "Question",
+              "name": "What replaces the Function node in n8n v3?",
+              "acceptedAnswer": {"@type": "Answer", "text": "The Code node: use Run Once for All Items mode for the old Function node, and Run Once for Each Item mode for the old Function Item node. The Code node in v3 also has a 60-second task timeout by default, down from 300 seconds, so long-running code may need N8N_RUNNERS_TASK_TIMEOUT raised or split into smaller steps."}
+            },
+            {
+              "@type": "Question",
+              "name": "Can I upgrade from n8n 1.x straight to v3?",
+              "acceptedAnswer": {"@type": "Answer", "text": "No. There is no direct path from 1.x to 3.x. Upgrade to the latest 2.x first, run the Migration Report there, fix what it finds, and only then move to v3. Support for 1.x ends on 31 January 2027."}
+            }
+          ]
+        }
+      ]
+    }
+  </script>
+</head>
+<body class="bg-white text-nvidia-body antialiased">
+  <header class="border-b border-nvidia-hairline bg-white">
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
+      <a href="/" class="text-base font-extrabold tracking-tight text-nvidia-black">Joy Sutradhar</a>
+      <nav aria-label="Site" class="flex flex-wrap gap-4 text-sm font-semibold text-nvidia-black">
+        <a href="/" class="transition-colors hover:text-nvidia-green">Home</a>
+        <a href="/about.html" class="transition-colors hover:text-nvidia-green">About</a>
+        <a href="/services/" class="transition-colors hover:text-nvidia-green">Services</a>
+        <a href="/blog/" class="transition-colors hover:text-nvidia-green">Blog</a>
+        <a href="/resume.html" class="transition-colors hover:text-nvidia-green">Résumé</a>
+        <a href="/#contact" class="transition-colors hover:text-nvidia-green">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <article class="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
+    <nav aria-label="Breadcrumb" class="text-sm text-nvidia-mute">
+      <a href="../index.html" class="font-semibold uppercase tracking-[0.2em] text-nvidia-black">Home</a>
+      <span class="mx-2">/</span>
+      <a href="index.html" class="font-semibold uppercase tracking-[0.2em] text-nvidia-black">Blog</a>
+      <span class="mx-2">/</span>
+      <span class="font-semibold uppercase tracking-[0.2em] text-nvidia-mute">n8n v3 upgrade</span>
+    </nav>
+    <p class="text-[11px] font-bold uppercase tracking-[0.3em] text-nvidia-green">n8n automation</p>
+    <h1 class="mt-3 text-4xl font-extrabold tracking-tight text-nvidia-black sm:text-5xl">n8n v3 Upgrade: What Breaks, What Changed, and My Self-Hosting Checklist</h1>
+    <p class="mt-3 text-xs font-bold uppercase tracking-[0.2em] text-nvidia-mute">Published 10 Dec 2026 · By Joy Sutradhar</p>
+    <p class="mt-4 text-base leading-7">The n8n v3 upgrade is the one automation upgrade you cannot sleepwalk through. On 1 December 2026, n8n made version 3 the stable release, and the <code>latest</code> and <code>stable</code> Docker tags moved with it — so anyone self-hosting n8n with an unpinned image and an automatic pull woke up on a new major version. I am Joy Sutradhar, a Django backend engineer and automation builder in Bangladesh, and I run n8n for clients at Fridaysoft and for my own product, PagePilot. This is the guide I wish had existed on 1 December: what v3 actually breaks, what it changes, and the exact checklist I run before touching a production instance.</p>
+
+    <section class="mt-10 border border-nvidia-hairline bg-nvidia-soft p-6">
+      <h2 class="text-xl font-bold text-nvidia-black">The short version</h2>
+      <p class="mt-3 text-base leading-7"><strong>Do not upgrade yet — prepare first.</strong> Pin your image to <code>n8nio/n8n:2</code> today so nothing auto-upgrades, update to the latest 2.x, open <strong>Settings &gt; Migration Report</strong>, and fix every removed node it finds. Then back up, test on a copy, and upgrade to a pinned 3.4.x release. The upgrade is one-way: there is no roll-back, only a restore from backup.</p>
+      <table class="mt-4 w-full text-left text-sm leading-7">
+        <thead><tr><th class="pr-4 font-bold text-nvidia-black">Where you are</th><th class="font-bold text-nvidia-black">Do this</th></tr></thead>
+        <tbody>
+          <tr><td class="pr-4">Self-hosted, image <code>:latest</code> or <code>:stable</code></td><td><strong>Pin <code>n8nio/n8n:2</code> now</strong> — you may already be on v3 by accident</td></tr>
+          <tr><td class="pr-4">Self-hosted on 2.x, pinned</td><td>Update to latest 2.x, run the Migration Report, fix nodes, then upgrade</td></tr>
+          <tr><td class="pr-4">Self-hosted with npm / <code>npx n8n</code></td><td><strong>Move to Docker first</strong> — v3 has no npm package at all</td></tr>
+          <tr><td class="pr-4">Still on 1.x</td><td>Upgrade to 2.x first — there is no direct path to v3</td></tr>
+          <tr><td class="pr-4">n8n Cloud</td><td>Nothing moves automatically between major versions — upgrade when ready</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="mt-10 space-y-6">
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">What happened on 1 December</h2>
+        <p class="mt-3 text-base leading-7">n8n shipped the v3 beta on 27 October 2026, and the first stable v3 release, 3.4.1, followed on 26 November. On 1 December, v3 became the default on n8n Cloud, Docker Hub and GitHub — the <code>latest</code> and <code>stable</code> tags of the <code>n8nio/n8n</code> image now point at v3 (3.4.5 as of 8 December), while the beta track has moved on to 3.5.x. The npm package, meanwhile, never got a 3.x release: <code>npm install -g n8n</code> still installs 2.x, and <code>npx n8n@3</code> fails outright.</p>
+        <p class="mt-3 text-base leading-7">That tag move is the whole story. Most n8n upgrades are routine patch releases you can apply half-asleep. This one changed a major version under a tag that many people treat as "the safe default". If you run Watchtower or any auto-update on an unpinned image, the jump happened by itself. The container still starts, the editor still opens — and the failures show up later, one workflow at a time, when each one runs. That is the worst kind of breakage: silent until it matters.</p>
+        <p class="mt-3 text-base leading-7">The support window is generous, which is good news. n8n will keep 2.x on security and critical bug fixes until at least 1 December 2027, and new features ship on v3 only. So there is no emergency — but there is also no reason to drift. Every month you stay on 2.x, the gap grows, and the eventual upgrade does not get easier.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">What v3 removes: the nodes that break your workflows</h2>
+        <p class="mt-3 text-base leading-7">n8n calls v3 an operational release, not a feature release. It is mostly cleanup: 37 legacy nodes removed, stricter defaults, and Docker-only self-hosting. The core <code>n8n-nodes-base</code> package alone loses 16 node types. A workflow that still uses any of them fails with <code>Unrecognized node type</code> — and because the workflow cannot even load, the error is the whole story. Here are the removals I see most often in real client setups, with what replaces each one:</p>
+        <table class="mt-4 w-full text-left text-sm leading-7">
+          <thead><tr><th class="pr-4 font-bold text-nvidia-black">Removed in v3</th><th class="font-bold text-nvidia-black">Use instead</th></tr></thead>
+          <tbody>
+            <tr><td class="pr-4">Function</td><td>Code node, Run Once for All Items mode</td></tr>
+            <tr><td class="pr-4">Function Item</td><td>Code node, Run Once for Each Item mode</td></tr>
+            <tr><td class="pr-4">Cron, Interval</td><td>Schedule Trigger</td></tr>
+            <tr><td class="pr-4">Item Lists</td><td>Split Out, Aggregate, Sort, Limit, Remove Duplicates or Summarize</td></tr>
+            <tr><td class="pr-4">HTML Extract</td><td>HTML node, Extract HTML Content operation</td></tr>
+            <tr><td class="pr-4">Read / Write Binary File(s)</td><td>Read / Write Files from Disk</td></tr>
+            <tr><td class="pr-4">Read PDF</td><td>Extract from File / Extract From PDF</td></tr>
+            <tr><td class="pr-4">Workflow Trigger</td><td>n8n Trigger</td></tr>
+            <tr><td class="pr-4">Legacy OpenAI nodes, OpenAI Assistant</td><td>OpenAI node / OpenAI Chat Model</td></tr>
+            <tr><td class="pr-4">AI Agent v1 (ReAct, SQL, Plan and Execute)</td><td>Latest AI Agent node</td></tr>
+            <tr><td class="pr-4">Manual Chat Trigger</td><td>Chat Trigger</td></tr>
+          </tbody>
+        </table>
+        <p class="mt-3 text-base leading-7">Two of these deserve emphasis. The <strong>Function node</strong> is the one almost every long-running n8n instance still has somewhere — it was the only way to write custom JavaScript for years, and old workflows are full of it. The <strong>Cron node</strong> is the other: every scheduled workflow built before the Schedule Trigger existed uses it, and a broken Cron trigger fails silently, because there is no webhook response to look at. You can find every removed node in your own instance with one command, run from the host while n8n is still on 2.x — or on 3.x, since the export still works:</p>
+        <pre class="mt-3 overflow-x-auto border border-nvidia-hairline bg-nvidia-soft p-4 text-sm leading-7"><code>docker compose exec -T n8n n8n export:workflow --all 2&gt;/dev/null \
+  | grep -oE 'n8n-nodes-base\.(function|functionItem|cron|interval|itemLists|htmlExtract|readBinaryFiles?|writeBinaryFile|readPDF|workflowTrigger)"' \
+  | sort | uniq -c</code></pre>
+        <p class="mt-3 text-base leading-7">Run it before you upgrade, not after. On 2.x it tells you what to fix; on 3.x it tells you what already broke.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">The three silent breakages: timeout, storage, and community nodes</h2>
+        <p class="mt-3 text-base leading-7">Removed nodes are loud — they error clearly. The three changes below are quieter, and in my experience they cause more confusion, because the workflow looks fine and then fails for a reason that is nowhere in the workflow itself.</p>
+        <p class="mt-3 text-base leading-7"><strong>1. The Code node timeout drops from 300 to 60 seconds.</strong> v3 lowers <code>N8N_RUNNERS_TASK_TIMEOUT</code> from 300 seconds to 60. A Code node that waits 75 seconds — a slow API call, a large file transform, a long loop — answered fine on 2.x and returns a 500 with <code>{"message":"Error in workflow"}</code> on v3. If a long-running step matters to you, raise the limit back in your Compose file:</p>
+        <pre class="mt-3 overflow-x-auto border border-nvidia-hairline bg-nvidia-soft p-4 text-sm leading-7"><code>environment:
+  N8N_RUNNERS_TASK_TIMEOUT: "300"</code></pre>
+        <p class="mt-3 text-base leading-7">Better still, treat the new limit as a design hint: a Code node that runs for minutes is usually doing work that belongs in a proper service — a Django API, a queue worker, a background job — with n8n orchestrating it instead of executing it.</p>
+        <p class="mt-3 text-base leading-7"><strong>2. <code>binaryData</code> becomes <code>storage</code> — and the container may refuse to start.</strong> On its first v3 start, n8n renames <code>/home/node/.n8n/binaryData</code> to <code>/home/node/.n8n/storage</code>. That rename is automatic when everything lives inside the main volume. It fails — exit code 1, container stops — when you mount a volume or host folder at <code>binaryData</code>, because Docker has made it a mount point that cannot be renamed. The fix is to move the mount to <code>storage</code> and delete the empty <code>binaryData</code> directory Docker left behind, or set <code>N8N_STORAGE_PATH=/home/node/.n8n/binaryData</code> to keep the old path. Check your Compose file's volumes before you upgrade; this one bites at startup, not at runtime.</p>
+        <p class="mt-3 text-base leading-7"><strong>3. Unverified community nodes stop loading.</strong> v3 requires <code>N8N_UNVERIFIED_PACKAGES_ENABLED=true</code> for community nodes that are not verified. If a workflow depends on a community node and it silently disappears after the upgrade, this flag is usually the reason. Three smaller ones to check in the same pass: the Slack Trigger now needs the Signing Secret in its credential or the workflow will not activate; Gmail Trigger versions 1 to 1.3 now behave like 1.4, polling 10 emails at a time with no drafts; and the migration report itself is removed from 3.5.0 onwards — so run it while you are still on 2.x.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">Start with the Migration Report</h2>
+        <p class="mt-3 text-base leading-7">The single most useful thing n8n shipped for this upgrade is easy to miss. On any instance running 2.39 or later, open <strong>Settings &gt; Migration Report</strong>. It reads your actual workflows and configuration and splits its findings into two tabs: <em>Workflow issues</em> (which workflows are affected, with their published state, execution counts and last run) and <em>Instance issues</em> (environment variables and deployment settings).</p>
+        <p class="mt-3 text-base leading-7">Findings carry five impact levels — upgrade blocked, executions will fail, executions might fail, behaviour changes, capability removed — and some have a <em>Migrate</em> button n8n can fix itself, such as replacing a Cron node with a Schedule Trigger. Two habits make the report far more useful. First, update to the latest 2.x before you open it, because the newest 2.x has the newest version of the report. Second, use the execution data to triage: a workflow that is unpublished and has not run in six months should be archived, not migrated. The report's only critical check is AI Agent nodes still using removed agent modes, because those fail on execution — fix those first.</p>
+        <p class="mt-3 text-base leading-7">One warning from n8n's own docs: an empty report does not mean zero risk. The report cannot detect everything — the binaryData mount problem and the Code node timeout, for example, are configuration issues it will not flag. Read the breaking-changes list alongside it, and test on a copy.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">My upgrade checklist, step by step</h2>
+        <p class="mt-3 text-base leading-7">This is the order I follow on client instances, and it is the order I recommend. It is deliberately boring — a major-version upgrade of production automation should be boring.</p>
+        <p class="mt-3 text-base leading-7"><strong>1. Pin the version first, before anything else.</strong> Change the image in your Compose file from an unpinned tag to an exact version — <code>n8nio/n8n:2</code> while you prepare, and later an exact 3.x release such as <code>n8nio/n8n:3.4.5</code>. Never point production at <code>:latest</code> again: the same trap will repeat when v4 arrives. This is the same lesson Postgres users learned when <code>postgres:latest</code> moved to version 19.</p>
+        <p class="mt-3 text-base leading-7"><strong>2. If you run n8n with npm or npx, move to Docker on 2.x first.</strong> Change one thing at a time. Migrate to the official Docker image on your current 2.x version, reusing your existing database and encryption key, confirm everything runs, and only then think about v3. The npm package carries a deprecation notice now, and v3 simply does not exist there.</p>
+        <p class="mt-3 text-base leading-7"><strong>3. Back up with the service stopped.</strong> With SQLite, the volume holds the database, the files and the encryption key of the credentials — back up the whole volume. With PostgreSQL, add a <code>pg_dump</code>. A backup taken while the service is running can be inconsistent; stop first, then copy:</p>
+        <pre class="mt-3 overflow-x-auto border border-nvidia-hairline bg-nvidia-soft p-4 text-sm leading-7"><code>docker compose stop n8n
+docker run --rm -v your_volume_name:/from:ro -v "$PWD":/to alpine:3 \
+  tar -C /from -czf /to/n8n-before.tgz .</code></pre>
+        <p class="mt-3 text-base leading-7"><strong>4. Fix the removed nodes while still on 2.x.</strong> Work through the Migration Report, replace Function nodes with the Code node, Cron with the Schedule Trigger, and so on — and run each changed workflow to confirm it still behaves the same. Fixing nodes on 2.x means you are debugging one change at a time; fixing them on 3.x means debugging the node replacement and the version upgrade at once.</p>
+        <p class="mt-3 text-base leading-7"><strong>5. Upgrade on a staging copy, then watch the real one.</strong> Restore your backup into a second instance, upgrade that to the pinned 3.4.x release, and run your most important workflows end to end — especially the ones with webhooks, scheduled triggers, file handling and long Code nodes. Only when staging is clean, upgrade production the same way. Afterwards, check the logs for <code>version change</code> entries and trigger each critical workflow once by hand. Startup does not report every broken workflow; some only fail when called.</p>
+        <p class="mt-3 text-base leading-7"><strong>6. Keep the backup for a week.</strong> The upgrade is one-way: v3 applies database migrations that do not reverse. If something surfaces days later, the backup you took in step 3 is the only way back. Do not delete it the day the upgrade looks fine.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">Already upgraded by accident? How to recover</h2>
+        <p class="mt-3 text-base leading-7">If a <code>docker compose pull</code> already moved you to v3 and workflows are failing, do not panic and do not start editing workflows on the broken instance. First, pin the image to <code>n8nio/n8n:2</code> and restore the volume backup you took before the upgrade, with the service stopped — the same tarball command as above, in reverse. That combination has been tested to bring a 2.x instance back with its workflows working.</p>
+        <p class="mt-3 text-base leading-7">If you have no backup, changing the tag back to <code>:2</code> without restoring has been observed to start on data v3 already touched — but n8n does not guarantee that path, and the v3 migrations had already run. Treat it as a last resort, archive the volume first, and take the lesson with you: the backup is the upgrade plan. From there, run the checklist above properly, on your own schedule, instead of on the schedule of an automatic pull.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">Why upgrade at all: what v3 and 3.5 actually add</h2>
+        <p class="mt-3 text-base leading-7">v3 itself is mostly cleanup, but the 3.5 line that followed it is where the new capability lands. <strong>Self-healing workflows</strong>, in preview since 1 December, let n8n Assistant investigate a failed production run and propose a fix with a diff — nothing is published until a person approves it. <strong>n8n Agents</strong>, also in preview, let you build an agent once and run it in Slack, Teams or Telegram, with memory, hand-offs, and pauses for approval before sensitive tools. The 3.5.3 release (4 December) added an instance flag for agent approvals, and made QuickJS the default expression engine in the editor. None of this is a reason to rush — 3.5.x is still the beta track — but it is the reason the upgrade is worth doing deliberately: the features that matter for reliable, human-supervised agents are landing on v3, not on 2.x.</p>
+        <p class="mt-3 text-base leading-7">That matters for the kind of work I do. The automations I build for Bangladeshi businesses — WhatsApp and Messenger replies, order sheets, CRM updates — are exactly the workflows where an agent acting without a human in the loop is a liability. v3's direction is clear: agents that pause and ask before they act. I will be writing about building those guarded agents next, because that is where n8n is heading and where the real value for a small business sits.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">Self-hosting n8n in Bangladesh: a note on VPS setups</h2>
+        <p class="mt-3 text-base leading-7">Most of the n8n setups I see in Bangladesh run on a cheap VPS — a small cloud server, Docker Compose, PostgreSQL, and a reverse proxy with HTTPS. That is a good setup, and it is exactly the setup v3 affects most, because it is the setup where <code>:latest</code> and an automatic pull are common. Two things are worth doing on a VPS specifically. First, put your Compose file under version control and pin every image, not just n8n's — a VPS that auto-updates is a VPS that changes major versions while you sleep. Second, remember why you self-host: your credentials and execution data stay on infrastructure you control, and the Community Edition is free. n8n Cloud's Starter plan is €20 a month for 2,500 executions; for a small Bangladeshi business running a few hundred executions a day, a $5–10 VPS with a pinned n8n image is usually the better deal — as long as you, or someone you trust, owns the upgrade checklist above.</p>
+        <p class="mt-3 text-base leading-7">If you would rather not own that checklist, that is what I do for clients: I build and maintain n8n setups — self-hosted on a VPS or on Cloud — with pinned versions, backups, and monitoring, so the next major version is a planned afternoon, not a surprise. My <a class="font-bold text-nvidia-green underline" href="../services/n8n-developer-dhaka.html">n8n developer page</a> describes the work, and my <a class="font-bold text-nvidia-green underline" href="n8n-automation-bangladesh.html">reliable n8n automation guide</a> covers the day-to-day practices that keep these workflows running once the upgrade is done.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">Frequently asked questions</h2>
+        <p class="mt-3 text-base leading-7"><strong>Should I upgrade to n8n v3 now?</strong> If you self-host with Docker and your Migration Report is clean, yes — v3 has been stable since 1 December 2026, and 2.x only gets security and critical fixes until at least 1 December 2027. If you still use removed nodes or run n8n with npm, fix those first and stay on a pinned 2.x image until you are ready.</p>
+        <p class="mt-3 text-base leading-7"><strong>Can I go back to n8n 2 after upgrading to v3?</strong> Not by changing the image tag alone. The v3 upgrade runs database migrations that do not reverse. The only reliable way back is restoring a full backup of your n8n volume — plus a database dump if you use PostgreSQL — taken before the upgrade.</p>
+        <p class="mt-3 text-base leading-7"><strong>Why did my workflows break after a docker compose pull?</strong> Because the <code>latest</code> and <code>stable</code> Docker tags moved to n8n v3 on 1 December 2026. An unpinned image silently jumped a major version, and v3 removes legacy nodes such as Function and Cron, so workflows using them fail with <code>Unrecognized node type</code>. Pin <code>n8nio/n8n:2</code>, restore your backup, and plan the upgrade deliberately.</p>
+        <p class="mt-3 text-base leading-7"><strong>What replaces the Function node in n8n v3?</strong> The Code node: Run Once for All Items mode replaces Function, and Run Once for Each Item mode replaces Function Item. Note the Code node timeout is now 60 seconds by default, down from 300 — raise <code>N8N_RUNNERS_TASK_TIMEOUT</code> or split long work into smaller steps if you need more.</p>
+        <p class="mt-3 text-base leading-7"><strong>Can I upgrade from n8n 1.x straight to v3?</strong> No. There is no direct path from 1.x to 3.x. Upgrade to the latest 2.x first, run the Migration Report there, fix what it finds, and only then move to v3. Support for 1.x ends on 31 January 2027.</p>
+      </div>
+    </section>
+
+    <section class="mt-10 border border-nvidia-hairline bg-nvidia-soft p-6">
+      <h2 class="text-2xl font-bold text-nvidia-black">Related topics</h2>
+      <div class="mt-4 flex flex-wrap gap-3">
+        <a href="n8n-automation-bangladesh.html" class="border border-nvidia-hairline bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.18em] text-nvidia-black">Reliable n8n automation</a>
+        <a href="automation-builder.html" class="border border-nvidia-hairline bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.18em] text-nvidia-black">Automation builder</a>
+        <a href="django-security-update-december-2026.html" class="border border-nvidia-hairline bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.18em] text-nvidia-black">Django security update</a>
+      </div>
+      <p class="mt-4 text-sm leading-7">Further reading: the clearest independent account of the accidental-upgrade errors, with every fix reproduced, is on <a class="font-bold text-nvidia-green underline" href="https://jacar.es/en/n8n-latest-is-now-v3-docker-upgrade-errors/">jacar.es</a>, and n8n's own <a class="font-bold text-nvidia-green underline" href="https://docs.n8n.io/">v3 breaking-changes docs</a> list every removal. My full background is on my <a class="font-bold text-nvidia-green underline" href="../about.html">About page</a>.</p>
+    </section>
+
+    <div class="mt-10 flex flex-wrap gap-3">
+      <a href="index.html" class="inline-flex items-center border border-nvidia-green bg-nvidia-green px-4 py-3 text-sm font-bold uppercase tracking-[0.2em] text-black">Back to blog</a>
+      <a href="../index.html#contact" class="inline-flex items-center border border-nvidia-hairline px-4 py-3 text-sm font-bold uppercase tracking-[0.2em] text-nvidia-black">Contact Joy</a>
+    </div>
+  </article>
+  <footer class="border-t border-nvidia-hairline bg-white">
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-nvidia-mute sm:px-6 lg:px-8">
+      <p>© 2026 Joy Sutradhar. All rights reserved.</p>
+      <nav aria-label="Footer" class="flex flex-wrap gap-4 font-semibold text-nvidia-black">
+        <a href="/" class="transition-colors hover:text-nvidia-green">Home</a>
+        <a href="/about.html" class="transition-colors hover:text-nvidia-green">About</a>
+        <a href="/services/" class="transition-colors hover:text-nvidia-green">Services</a>
+        <a href="/blog/" class="transition-colors hover:text-nvidia-green">Blog</a>
+        <a href="/resume.html" class="transition-colors hover:text-nvidia-green">Résumé</a>
+        <a href="/#contact" class="transition-colors hover:text-nvidia-green">Contact</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
