@@ -43,6 +43,43 @@
           "areaServed": [{"@type":"City","name":"Dhaka"},{"@type":"Country","name":"Bangladesh"},{"@type":"Place","name":"Worldwide"}],
           "url": "https://joysutradhar.pro.bd/services/n8n-developer-dhaka.html",
           "description": "n8n workflow automation, API integrations, CRM connections, and operational systems for businesses in Dhaka and worldwide."
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Should I self-host n8n or use n8n Cloud?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "It depends on your data and your team. Self-hosting gives you control over where data lives and can cost less at volume, but someone has to own updates, backups, and security. n8n Cloud removes that maintenance. I will recommend honestly based on your workflow, and if you self-host, I set it up so upgrades are a planned event, not a surprise."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can n8n connect to a tool that has no native node?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Usually, yes. If the tool has an API or webhooks, n8n can talk to it with HTTP requests. When the logic gets complicated — custom authentication, data cleaning, or business rules — I put that part in Python or a small Django service and let n8n orchestrate it, which keeps the workflow readable."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What happens when a workflow fails?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "It should tell you, not fail silently. I build in validation, retries where they are safe, protection against duplicate events, and alerts to a channel your team actually watches. You also get documentation of what each workflow does and where to look when something needs attention."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Do you only work with businesses in Dhaka?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. I am based in Dhaka and work with businesses across Bangladesh as well as founders and remote teams worldwide. Automation work is well suited to remote delivery: we map the process on a call, I build and test the workflow, and we review it together before it goes live."
+              }
+            }
+          ]
         }
       ]
     }
@@ -109,9 +146,45 @@
       <p class="text-base leading-7">Whether you need a standalone n8n workflow or a full automation system connected to a Python or Django backend, I can help define and build the right foundation.</p>
     </section>
 
+
+    <section class="mt-12 space-y-5" aria-labelledby="examples-title">
+      <h2 id="examples-title" class="text-2xl font-bold text-nvidia-black">Examples of workflows worth automating</h2>
+      <p class="text-base leading-7">The best candidates are repetitive, rule-based, and currently done by copy-paste: a new lead from a form or Facebook Page that should land in your CRM with a follow-up task, a payment confirmation that should update a spreadsheet and notify your team, a daily report someone assembles by hand, or support messages that need sorting and routing before a human replies. I build these as observable systems, not magic — every run should leave a record of what came in, what happened, and what to do if a step fails.</p>
+      <p class="text-base leading-7">At Fridaysoft, where I am a Software Engineer and Course Coordinator &amp; Mentor, I also teach AI automation, so I explain workflows in plain language as I build them. Your team should understand the system they own. If you want the bigger picture first, my guide to <a href="../blog/n8n-automation-bangladesh.html" class="font-bold text-nvidia-green underline">reliable n8n automation in Bangladesh</a> and my <a href="../blog/n8n-v3-upgrade.html" class="font-bold text-nvidia-green underline">n8n v3 upgrade checklist</a> show how I think about reliability and upgrades.</p>
+    </section>
+
+    <section class="mt-12 space-y-5" aria-labelledby="reliability-title">
+      <h2 id="reliability-title" class="text-2xl font-bold text-nvidia-black">Reliability is the real product</h2>
+      <p class="text-base leading-7">Anyone can connect two apps on a good day. The work is in the bad days: an API times out, a webhook fires twice, a field arrives empty, or a credential expires. I design for those cases with input validation, idempotent steps where duplicates would hurt, sensible retries, and alerts that reach a human. Credentials stay in n8n's credential store or environment variables, never pasted into workflow notes. And when a process outgrows what a visual workflow should hold, I move the heavy logic into Python or Django — the same pattern I use in PagePilot — rather than stacking fragile nodes until nobody dares touch it.</p>
+      <p class="text-base leading-7">If your automation needs an AI step as well as workflow plumbing, see my <a href="ai-automation-engineer.html" class="font-bold text-nvidia-green underline">AI automation engineer services</a>, or read <a href="../blog/automation-builder.html" class="font-bold text-nvidia-green underline">why automation improves reliability</a>. You can also learn more <a href="../about.html" class="font-bold text-nvidia-green underline">about me</a>, browse my <a href="index.html" class="font-bold text-nvidia-green underline">other services</a>, or start from the <a href="/" class="font-bold text-nvidia-green underline">homepage</a>.</p>
+    </section>
+
+    <section class="mt-12 space-y-5" aria-labelledby="faq-title">
+      <h2 id="faq-title" class="text-2xl font-bold text-nvidia-black">Frequently asked questions</h2>
+      <div class="space-y-5">
+        <div>
+          <h3 class="text-lg font-bold text-nvidia-black">Should I self-host n8n or use n8n Cloud?</h3>
+          <p class="mt-2 text-base leading-7">It depends on your data and your team. Self-hosting gives you control over where data lives and can cost less at volume, but someone has to own updates, backups, and security. n8n Cloud removes that maintenance. I will recommend honestly based on your workflow, and if you self-host, I set it up so upgrades are a planned event, not a surprise.</p>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold text-nvidia-black">Can n8n connect to a tool that has no native node?</h3>
+          <p class="mt-2 text-base leading-7">Usually, yes. If the tool has an API or webhooks, n8n can talk to it with HTTP requests. When the logic gets complicated — custom authentication, data cleaning, or business rules — I put that part in Python or a small Django service and let n8n orchestrate it, which keeps the workflow readable.</p>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold text-nvidia-black">What happens when a workflow fails?</h3>
+          <p class="mt-2 text-base leading-7">It should tell you, not fail silently. I build in validation, retries where they are safe, protection against duplicate events, and alerts to a channel your team actually watches. You also get documentation of what each workflow does and where to look when something needs attention.</p>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold text-nvidia-black">Do you only work with businesses in Dhaka?</h3>
+          <p class="mt-2 text-base leading-7">No. I am based in Dhaka and work with businesses across Bangladesh as well as founders and remote teams worldwide. Automation work is well suited to remote delivery: we map the process on a call, I build and test the workflow, and we review it together before it goes live.</p>
+        </div>
+      </div>
+    </section>
+
     <div class="mt-12 flex flex-wrap gap-3">
       <a href="../index.html#contact" class="inline-flex items-center border border-nvidia-green bg-nvidia-green px-4 py-3 text-sm font-bold uppercase tracking-[0.2em] text-black">Discuss an automation project</a>
       <a href="python-development.html" class="inline-flex items-center border border-nvidia-hairline px-4 py-3 text-sm font-bold uppercase tracking-[0.2em] text-nvidia-black">Python development</a>
+      <a href="ai-automation-engineer.html" class="inline-flex items-center border border-nvidia-hairline px-4 py-3 text-sm font-bold uppercase tracking-[0.2em] text-nvidia-black">AI automation</a>
     </div>
   </main>
   <footer class="border-t border-nvidia-hairline bg-white">
