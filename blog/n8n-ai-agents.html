@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Building n8n AI agents that ask before they act: human approval for sensitive tools, guardrails, validators, timeouts and audit checks — a practical guide from a Django backend engineer and automation builder in Bangladesh." />
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+  <link rel="canonical" href="https://joysutradhar.pro.bd/blog/n8n-ai-agents.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Joy Sutradhar Portfolio" />
+  <meta property="og:title" content="Building AI Agents in n8n That Ask Before They Act: Human Approval &amp; Guardrails" />
+  <meta property="og:description" content="n8n AI agents are easy to demo and easy to regret. Here is how I gate the tools that send, pay, delete or change records — so the agent proposes, and a person decides." />
+  <meta property="og:url" content="https://joysutradhar.pro.bd/blog/n8n-ai-agents.html" />
+  <meta property="og:image" content="https://joysutradhar.pro.bd/og-image.svg" />
+  <meta property="og:image:alt" content="Joy Sutradhar on building n8n AI agents with human approval" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Building AI Agents in n8n That Ask Before They Act: Human Approval &amp; Guardrails" />
+  <meta name="twitter:description" content="n8n AI agents are easy to demo and easy to regret. Here is how I gate the tools that send, pay, delete or change records — so the agent proposes, and a person decides." />
+  <meta name="twitter:image" content="https://joysutradhar.pro.bd/og-image.svg" />
+  <meta name="twitter:image:alt" content="Joy Sutradhar on building n8n AI agents with human approval" />
+  <title>Building AI Agents in n8n That Ask Before They Act: Human Approval &amp; Guardrails</title>
+  <link rel="stylesheet" href="../assets/css/tailwind.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
+  <style>body{font-family:Inter,Arial,Helvetica,sans-serif}</style>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://joysutradhar.pro.bd/"},
+            {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://joysutradhar.pro.bd/blog/"},
+            {"@type": "ListItem", "position": 3, "name": "n8n AI agents with human approval", "item": "https://joysutradhar.pro.bd/blog/n8n-ai-agents.html"}
+          ]
+        },
+        {
+          "@type": "BlogPosting",
+          "headline": "Building AI Agents in n8n That Ask Before They Act: Human Approval & Guardrails",
+          "description": "How to build n8n AI agents with human approval for sensitive tools, guardrails, validators, timeouts and audit checks, so the agent proposes and a person decides.",
+          "author": {"@id": "https://joysutradhar.pro.bd/#person"},
+          "publisher": {"@id": "https://joysutradhar.pro.bd/#person"},
+          "datePublished": "2026-12-13T00:00:00+06:00",
+          "dateModified": "2026-12-13T00:00:00+06:00",
+          "mainEntityOfPage": "https://joysutradhar.pro.bd/blog/n8n-ai-agents.html",
+          "image": "https://joysutradhar.pro.bd/joy.webp",
+          "keywords": "n8n AI agents, n8n human approval, AI agent guardrails, human in the loop n8n, n8n automation Bangladesh, AI automation developer Bangladesh",
+          "articleSection": "Automation",
+          "about": {"@id": "https://joysutradhar.pro.bd/#person"},
+          "inLanguage": "en"
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "What is the difference between the n8n AI Agent node and n8n Agents?",
+              "acceptedAnswer": {"@type": "Answer", "text": "The AI Agent node is one deciding step inside a workflow: a chat model picks which connected tools to call, and you can put human review on selected tools. Standalone n8n Agents are reusable, conversational agents with sessions, memory, channels and approvals built in. As of December 2026 standalone Agents are still in Preview, available on n8n Cloud and on self-hosted n8n from version 2.32.3, so I would not put a Preview surface on a critical path yet."}
+            },
+            {
+              "@type": "Question",
+              "name": "Which n8n AI agent tools need human approval?",
+              "acceptedAnswer": {"@type": "Answer", "text": "Any tool that sends an external message, moves money, deletes data, or changes a system of record. Read-only lookups can usually run freely, and internal reversible drafts can often run without approval once you trust the setup. When in doubt, gate it first and remove the gate only after the tool has a track record — and never remove it from a tool that moves money."}
+            },
+            {
+              "@type": "Question",
+              "name": "How does human approval work in n8n AI agents?",
+              "acceptedAnswer": {"@type": "Answer", "text": "In the AI Agent node you add a human review step from the Tools connector, pick a channel such as Slack, Telegram, Teams, Gmail or WhatsApp Business Cloud, and wire the sensitive tools through it. When the model tries to call one, the run pauses and an approval request goes out showing the tool name and the exact parameters. Approve and the tool runs as proposed; deny and the call is cancelled and the agent is told it was refused. Standalone n8n Agents have the same idea: mark a tool sensitive and the agent pauses for Approve or Reject."}
+            },
+            {
+              "@type": "Question",
+              "name": "What happens if nobody approves an n8n AI agent action?",
+              "acceptedAnswer": {"@type": "Answer", "text": "Without a time limit, the execution simply waits — it does not fail, turn red, or fire your error workflow. Set a timeout on every approval step, branch on it explicitly, and default to deny on timeout: escalate to a backup approver, notify a channel, and log it. A waiting run is capacity spent, especially in queue mode."}
+            },
+            {
+              "@type": "Question",
+              "name": "Can Joy Sutradhar build an n8n AI agent for my business?",
+              "acceptedAnswer": {"@type": "Answer", "text": "Yes — I am Joy Sutradhar, a Python and Django backend engineer in Dhaka, Bangladesh, working as a Software Engineer and Course Coordinator & Mentor at Fridaysoft. I build n8n automation and AI agents with human approval and guardrails for businesses in Bangladesh and worldwide, and I teach this at Fridaysoft. My n8n developer page describes how I work, and the contact section on my homepage is the fastest way to reach me."}
+            }
+          ]
+        }
+      ]
+    }
+  </script>
+</head>
+<body class="bg-white text-nvidia-body antialiased">
+  <header class="border-b border-nvidia-hairline bg-white">
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
+      <a href="/" class="text-base font-extrabold tracking-tight text-nvidia-black">Joy Sutradhar</a>
+      <nav aria-label="Site" class="flex flex-wrap gap-4 text-sm font-semibold text-nvidia-black">
+        <a href="/" class="transition-colors hover:text-nvidia-green">Home</a>
+        <a href="/about.html" class="transition-colors hover:text-nvidia-green">About</a>
+        <a href="/services/" class="transition-colors hover:text-nvidia-green">Services</a>
+        <a href="/blog/" class="transition-colors hover:text-nvidia-green">Blog</a>
+        <a href="/resume.html" class="transition-colors hover:text-nvidia-green">Résumé</a>
+        <a href="/#contact" class="transition-colors hover:text-nvidia-green">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <article class="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
+    <nav aria-label="Breadcrumb" class="text-sm text-nvidia-mute">
+      <a href="../index.html" class="font-semibold uppercase tracking-[0.2em] text-nvidia-black">Home</a>
+      <span class="mx-2">/</span>
+      <a href="index.html" class="font-semibold uppercase tracking-[0.2em] text-nvidia-mute">Blog</a>
+      <span class="mx-2">/</span>
+      <span class="font-semibold uppercase tracking-[0.2em] text-nvidia-mute">n8n AI agents</span>
+    </nav>
+    <p class="text-[11px] font-bold uppercase tracking-[0.3em] text-nvidia-green">Automation · n8n</p>
+    <h1 class="mt-3 text-4xl font-extrabold tracking-tight text-nvidia-black sm:text-5xl">Building AI Agents in n8n That Ask Before They Act: Human Approval &amp; Guardrails</h1>
+    <p class="mt-3 text-xs font-bold uppercase tracking-[0.2em] text-nvidia-mute">Published 13 Dec 2026 · By Joy Sutradhar</p>
+    <p class="mt-4 text-base leading-7"><strong>n8n AI agents</strong> are very easy to demo and very easy to regret. Connect a chat model, give it a few tools, and in ten minutes it is reading your inbox, looking up orders and drafting replies. The regret arrives the first time it sends the wrong reply to a real customer, refunds the wrong order, or updates a record nobody asked it to touch — confidently, at 2am, while you sleep. I am Joy Sutradhar, a Python and Django backend engineer in Dhaka, Bangladesh. I work as a Software Engineer and Course Coordinator &amp; Mentor at Fridaysoft, where I build software for clients and teach AI automation, and n8n agents are now the thing my students most want to build. This is the rule I teach them, and the one I use in client work: <strong>the agent proposes, a person decides.</strong> Here is how to build that properly in n8n.</p>
+
+    <section class="mt-10 border border-nvidia-hairline bg-nvidia-soft p-6">
+      <h2 class="text-xl font-bold text-nvidia-black">The short version</h2>
+      <p class="mt-3 text-base leading-7">Let your n8n AI agent read freely, but put <strong>human approval on every tool that sends, pays, deletes, or changes a record</strong>. Show the approver the exact proposal — recipient, amount and currency, record ID, full message text — built from the stored payload itself, not an LLM summary of it. Set a timeout on every approval and <strong>default to deny</strong> when nobody answers. Add a deterministic validator and a Guardrails check between the model and any action, cap the agent loop, and audit <em>every</em> tool on the agent, because a gate only protects the tool it is wired to. Do that, and an agent becomes a fast junior colleague instead of an unsupervised one.</p>
+    </section>
+
+    <section class="mt-10 space-y-6">
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">First, know which n8n AI agent you are building</h2>
+        <p class="mt-3 text-base leading-7">There are two surfaces with confusingly similar names, and mixing them up leads to bad design decisions. The <strong>AI Agent node</strong> is one deciding step inside a workflow: a trigger starts the run, the chat model chooses which connected tools to call, n8n executes them, and the loop repeats until the model answers. You assemble the rest yourself — memory, channels, error handling — and you can attach human review to selected tools. It is available today and it is what I build most client work on.</p>
+        <p class="mt-3 text-base leading-7">Standalone <strong>n8n Agents</strong> are different: reusable, conversational agents with sessions, memory across sessions, channels like Slack and Teams, versions, and approvals built in. You mark a tool as sensitive and the agent pauses for Approve or Reject before it runs. They are genuinely promising — but as of December 2026 they are still in <strong>Preview</strong>, on n8n Cloud and on self-hosted n8n from version 2.32.3, and queue mode is not yet supported for Agents on self-hosted setups. My honest advice: experiment with Agents, learn the shape of them, but do not put a Preview surface on a critical path your business depends on. If you are still deciding how to run n8n at all, my <a class="font-bold text-nvidia-green underline" href="n8n-v3-upgrade.html">n8n v3 upgrade checklist</a> and my <a class="font-bold text-nvidia-green underline" href="n8n-automation-bangladesh.html">guide to reliable n8n automation in Bangladesh</a> cover the foundations.</p>
+      </div>
+
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">Classify every tool before you connect it</h2>
+        <p class="mt-3 text-base leading-7">Before an agent touches anything, list every tool it can call and sort them by what they can <em>do</em>, not by what they are named. This one table decides almost everything else:</p>
+        <table class="mt-4 w-full text-left text-sm leading-7">
+          <thead><tr><th class="pr-4 font-bold text-nvidia-black">Tool type</th><th class="pr-4 font-bold text-nvidia-black">Examples</th><th class="font-bold text-nvidia-black">My default</th></tr></thead>
+          <tbody>
+            <tr><td class="pr-4">Read</td><td class="pr-4">Look up an order, search a sheet, read a CRM contact</td><td>No approval — but scope the credential so it can only read what it should.</td></tr>
+            <tr><td class="pr-4">Internal draft</td><td class="pr-4">Prepare a reply draft, write a summary, create a task</td><td>Usually no approval; a person still sends or acts on it.</td></tr>
+            <tr><td class="pr-4">Change internal records</td><td class="pr-4">Update a CRM field, tag a ticket, change an order status</td><td>Approval at first; relax only with a track record.</td></tr>
+            <tr><td class="pr-4">Send externally</td><td class="pr-4">Email or WhatsApp a customer, post publicly</td><td>Always approval. You cannot unsend.</td></tr>
+            <tr><td class="pr-4">Money or delete</td><td class="pr-4">Refund, charge, cancel, delete a record</td><td>Always approval — or do not give the agent the tool at all.</td></tr>
+          </tbody>
+        </table>
+        <p class="mt-3 text-base leading-7">Notice what this does to the design: the agent stays fast where mistakes are cheap, and slow exactly where mistakes are expensive. That is the whole point. An agent that needs approval to <em>read</em> an order is useless; an agent that can refund without approval is a liability.</p>
+      </div>
+
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">How human approval actually works in n8n</h2>
+        <p class="mt-3 text-base leading-7">In the AI Agent node, you open the Tools connector, add a human review step, choose a channel, and wire the sensitive tools through it. n8n documents nine channels for this — its built-in Chat, Slack, Discord, Telegram, Microsoft Teams, Gmail, WhatsApp Business Cloud, Google Chat and Microsoft Outlook — and the approval channel does not have to be the channel the user is talking to the agent in. When the model decides to call a gated tool, the run pauses, an approval request goes out, and the execution waits. Approve, and the tool runs with exactly the parameters the model proposed. Deny, and the call is cancelled and the agent is told it was refused.</p>
+        <p class="mt-3 text-base leading-7">Two details matter more than they look. First, <strong>approve means approve as proposed</strong> — there is no edit button in that step, so the proposal has to be complete and readable enough to judge in ten seconds. Second, tell the agent in its system message which tools need approval and what to do after a denial. Otherwise a refused agent often just retries the same call, or apologises to the customer in a way that promises something you never agreed to. A good system message covers four things: the agent's role, its allowed tools, anti-hallucination rules (look it up before claiming it), and denial/failure behaviour.</p>
+      </div>
+
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">Write an approval message a busy person can actually judge</h2>
+        <p class="mt-3 text-base leading-7">This is where most agent setups quietly fail. The approver gets a message like "The agent wants to send a reply. Approve?" — and clicks Approve because judging properly would take five minutes of digging. That is not human oversight; that is a rubber stamp with extra steps.</p>
+        <p class="mt-3 text-base leading-7">Build the approval message from the <strong>stored proposal itself</strong> — the tool name and its exact parameters — not from an LLM summary of the proposal. A summary can soften, omit, or hallucinate the one detail that matters. For a refund, the approver should see the customer, the order ID, and the amount with its currency. For a customer message, the recipient and the full final text. For a record change, the record ID, the field, the current value, and the proposed value. n8n exposes the tool name and parameters to the review step for exactly this reason; use them, formatted for a human, not dumped as raw JSON nobody reads.</p>
+        <p class="mt-3 text-base leading-7">And if you roll your own approval with a Wait node and a webhook, use a <strong>POST through a confirmation page</strong>, never a bare GET approve link. Email security scanners and chat link previews prefetch links — a GET approval can be "clicked" by a scanner before any human sees it, resuming the run with no person involved. I have seen this pattern in the wild; it turns your safety gate into a formality.</p>
+      </div>
+
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">The failures nobody warns you about</h2>
+        <p class="mt-3 text-base leading-7"><strong>Nobody answers.</strong> A waiting execution is not a failed execution. It does not turn red, does not fire your error workflow, and does not show up in failure alerts — while in queue mode it holds capacity. The reviewer is in a meeting, then on a plane, then it is the weekend. So set a time limit on every approval step, branch on the timeout explicitly, and default to deny: escalate to a backup approver, notify a channel, and log it. Silence must mean no, never yes.</p>
+        <p class="mt-3 text-base leading-7"><strong>The agent routes around the gate.</strong> A review step protects the tool it is wired to — not the agent. If the refund tool is gated but an ungated HTTP Request tool can call the same API, or a second workflow tool can send the same email, the model will eventually find that path, not out of malice but because it is optimising for completing the task. Audit every tool on the agent with one question: <em>can this spend money, send an external message, or write to a system of record?</em> Every yes gets gated or detached. Count the gated tools, then count the tools that can cause a side effect. Those numbers must match.</p>
+        <p class="mt-3 text-base leading-7"><strong>The approval link is a bearer credential.</strong> An approval URL is signed and tied to one execution, but whoever holds the link can click it — there is no identity check on the other end. Where the channel allows it, restrict who may respond (Slack and Teams let you limit approvers), keep approval requests out of wide shared channels, and treat a forwarded approval message like a forwarded password.</p>
+      </div>
+
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">Guardrails around the approval, not instead of it</h2>
+        <p class="mt-3 text-base leading-7">Approval is the last line, not the only one. Around it, I layer four cheaper defences. <strong>Least-privilege credentials:</strong> the agent's tools should use credentials that can only do what the agent needs — a read-only database user, an API key scoped to one project. A prompt can be talked around; a credential cannot. <strong>A deterministic validator</strong> between the agent and any action: check the proposed action against an allowlist, validate amounts against a cap, reject low-confidence or malformed output, send invalid output to one retry and then an alert. Code checking the model beats another model checking the model, because code cannot be persuaded. <strong>n8n's Guardrails node</strong> on the input side, to screen for jailbreak attempts, leaked secret keys, and personal data before text reaches the agent — especially when the agent reads outside content like emails or web pages, which must be treated as data, never as instructions. And <strong>loop and cost limits</strong>: cap Max Iterations (it defaults to 10; support-style agents rarely need more than 4 or 5) and put retry caps on tool nodes, so a confused agent fails cheaply instead of billing you for its confusion.</p>
+        <p class="mt-3 text-base leading-7">The same thinking applies to MCP tools, which n8n agents can now call: an MCP server is just more tools, so each one goes through the same classification table. A tool's origin does not make it safe; its side effects decide that. If you want the broader picture of how I build this kind of system, my <a class="font-bold text-nvidia-green underline" href="../services/ai-automation-engineer.html">AI automation engineer page</a> and <a class="font-bold text-nvidia-green underline" href="../services/n8n-developer-dhaka.html">n8n developer page</a> describe the service side, and my <a class="font-bold text-nvidia-green underline" href="automation-builder.html">automation builder article</a> covers why this reliability work matters.</p>
+      </div>
+
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">What this looks like for a Bangladeshi business</h2>
+        <p class="mt-3 text-base leading-7">Take a common one: a Dhaka shop or agency drowning in Facebook Page and WhatsApp messages. The agent reads the incoming message, looks up the order or price list, and drafts a reply in Bangla or English. Reading and drafting run freely. <em>Sending</em> waits for a person, who sees the customer's name and the exact reply text and taps Approve — from their phone, in seconds. Price quotes above a set amount, refunds, and address changes always wait. After a few weeks of clean approvals, you might let standard replies to the most common questions send automatically, keeping approval on everything else. That is how trust should be earned: tool by tool, with evidence, never all at once because a demo looked smooth. It is also exactly how I teach it at Fridaysoft — students build the agent, then spend as much time breaking it as building it. You can read more about that side of my work on my <a class="font-bold text-nvidia-green underline" href="../about.html">About page</a>.</p>
+        <p class="mt-3 text-base leading-7">Finally, test like you mean it. Keep a small set of fixed cases — normal requests, a prompt-injection attempt hidden in an email, a refund request for an order that was never delivered, a message in Bangla, a customer asking for something you do not sell — and re-run them after every prompt or model change. Agents do not fail like normal software, with an error you can read. They fail by doing something plausible and wrong. Your test cases are how you catch that before a customer does.</p>
+      </div>
+
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">Frequently asked questions</h2>
+        <p class="mt-3 text-base leading-7"><strong>AI Agent node or standalone n8n Agents?</strong> The node is one deciding step inside a workflow and is available today; standalone Agents are reusable conversational agents with sessions and built-in approvals, still in Preview as of December 2026 (Cloud, and self-hosted from 2.32.3). Build critical work on the node; experiment with Agents.</p>
+        <p class="mt-3 text-base leading-7"><strong>Which tools need approval?</strong> Anything that sends externally, moves money, deletes, or changes a system of record. Reads run free with scoped credentials; internal drafts usually run free; record changes start gated and earn their way out.</p>
+        <p class="mt-3 text-base leading-7"><strong>What if nobody approves?</strong> Without a timeout, the run waits forever and alerts nobody. Set a time limit, default to deny, escalate to a backup approver, and log it.</p>
+        <p class="mt-3 text-base leading-7"><strong>Is human approval enough on its own?</strong> No. Pair it with least-privilege credentials, a deterministic validator with allowlists and caps, Guardrails screening on inputs, and loop limits — and audit every tool, because the gate only protects what it is wired to.</p>
+        <p class="mt-3 text-base leading-7"><strong>Can you build this for my business?</strong> Yes. I build n8n automation and AI agents with human approval for clients in Bangladesh and worldwide — start with my <a class="font-bold text-nvidia-green underline" href="../services/n8n-developer-dhaka.html">n8n developer service</a> or the contact section on my <a class="font-bold text-nvidia-green underline" href="../index.html">homepage</a>.</p>
+      </div>
+    </section>
+
+    <section class="mt-10 border border-nvidia-hairline bg-nvidia-soft p-6">
+      <h2 class="text-2xl font-bold text-nvidia-black">Related topics</h2>
+      <div class="mt-4 flex flex-wrap gap-3">
+        <a href="n8n-automation-bangladesh.html" class="border border-nvidia-hairline bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.18em] text-nvidia-black">n8n automation in Bangladesh</a>
+        <a href="n8n-v3-upgrade.html" class="border border-nvidia-hairline bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.18em] text-nvidia-black">n8n v3 upgrade</a>
+        <a href="automation-builder.html" class="border border-nvidia-hairline bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.18em] text-nvidia-black">Automation builder</a>
+      </div>
+      <p class="mt-4 text-sm leading-7">Further reading, checked 13 December 2026: the n8n community discussion on <a class="font-bold text-nvidia-green underline" href="https://community.n8n.io/t/best-practices-for-ai-agent-workflows-in-n8n-approvals-error-handling-and-testing-in-production/334826">approvals, error handling and testing AI agent workflows in production</a>, this practitioner's guide to <a class="font-bold text-nvidia-green underline" href="https://www.carlosaragon.online/blog/n8n-human-in-the-loop-ai-agent-approvals">human-in-the-loop approvals in n8n</a>, and this overview of <a class="font-bold text-nvidia-green underline" href="https://integrationstars.com/n8n/blog/n8n-agents-netsuite/">n8n Agents and how they differ from the AI Agent node</a>. n8n Agents are in Preview, so check details against your version.</p>
+    </section>
+
+    <div class="mt-10 flex flex-wrap gap-3">
+      <a href="index.html" class="inline-flex items-center border border-nvidia-green bg-nvidia-green px-4 py-3 text-sm font-bold uppercase tracking-[0.2em] text-black">Back to blog</a>
+      <a href="../index.html#contact" class="inline-flex items-center border border-nvidia-hairline px-4 py-3 text-sm font-bold uppercase tracking-[0.2em] text-nvidia-black">Contact Joy</a>
+    </div>
+  </article>
+  <footer class="border-t border-nvidia-hairline bg-white">
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-nvidia-mute sm:px-6 lg:px-8">
+      <p>© 2026 Joy Sutradhar. All rights reserved.</p>
+      <nav aria-label="Footer" class="flex flex-wrap gap-4 font-semibold text-nvidia-black">
+        <a href="/" class="transition-colors hover:text-nvidia-green">Home</a>
+        <a href="/about.html" class="transition-colors hover:text-nvidia-green">About</a>
+        <a href="/services/" class="transition-colors hover:text-nvidia-green">Services</a>
+        <a href="/blog/" class="transition-colors hover:text-nvidia-green">Blog</a>
+        <a href="/resume.html" class="transition-colors hover:text-nvidia-green">Résumé</a>
+        <a href="/#contact" class="transition-colors hover:text-nvidia-green">Contact</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
