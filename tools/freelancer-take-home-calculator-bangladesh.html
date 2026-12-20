@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Freelancer Take-Home Calculator Bangladesh: Fiverr & Upwork to Taka (2026)</title>
+<meta name="description" content="How much of a Fiverr or Upwork order actually reaches Bangladesh? Calculate taka in hand after platform fee, Payoneer, bank or bKash withdrawal, conversion loss and 2.5% cash incentive. Free, no sign-up.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://joysutradhar.pro.bd/tools/freelancer-take-home-calculator-bangladesh.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Joy Sutradhar Portfolio">
+<meta property="og:title" content="Freelancer Take-Home Calculator Bangladesh">
+<meta property="og:description" content="A $100 Fiverr order is not ৳12,000 in your hand. See every cut — and what to charge to keep your target.">
+<meta property="og:url" content="https://joysutradhar.pro.bd/tools/freelancer-take-home-calculator-bangladesh.html">
+<meta property="og:image" content="https://joysutradhar.pro.bd/og-image.svg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+body{font-family:Inter,Arial,sans-serif;background:#0f172a;color:#fffdf1;margin:0;line-height:1.6}
+.wrap{max-width:860px;margin:0 auto;padding:32px 20px 64px}a{color:#ff9644}
+h1{font-size:2rem;line-height:1.2}.mut{color:#cbd5e1}
+.box{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:24px;margin:20px 0}
+label{display:block;margin:14px 0 4px;font-weight:700}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fffdf1;font-size:1rem;box-sizing:border-box}
+.big{font-size:2.4rem;font-weight:800;color:#ffce99}
+table{width:100%;border-collapse:collapse;margin:12px 0}td,th{border-bottom:1px solid #334155;padding:8px;text-align:left}
+button{background:#ff9644;color:#562f00;border:0;padding:12px 20px;border-radius:10px;font-weight:800;cursor:pointer;margin:8px 8px 0 0}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebApplication","name":"Freelancer Take-Home Calculator Bangladesh","url":"https://joysutradhar.pro.bd/tools/freelancer-take-home-calculator-bangladesh.html","applicationCategory":"FinanceApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"BDT"},"author":{"@id":"https://joysutradhar.pro.bd/#person"}},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"How much do I get in Bangladesh from a $100 Fiverr order?","acceptedAnswer":{"@type":"Answer","text":"Fiverr keeps 20%, leaving $80. Withdrawing through Payoneer to a bank costs about $1 plus up to 2% conversion loss, so at ৳121 per dollar you receive roughly ৳9,300–9,500 before any cash incentive. The calculator above shows your exact route."}},
+{"@type":"Question","name":"What is the 2.5% freelancer cash incentive in Bangladesh?","acceptedAnswer":{"@type":"Answer","text":"Bangladesh Bank pays a 2.5% cash incentive on qualifying software and IT-enabled service export earnings received through formal banking channels. Payoneer-to-bKash withdrawals generally do not qualify, which is why bank routes often beat bKash on larger payouts."}},
+{"@type":"Question","name":"Fiverr or Upwork: which leaves more money?","acceptedAnswer":{"@type":"Answer","text":"Fiverr takes a flat 20%. Upwork takes a variable 0–15% per contract, commonly near 10%, plus withdrawal fees such as $0.99 direct to a local bank. On the same order value Upwork usually leaves more, but the calculator compares your exact amount and route."}}
+]}]}
+</script>
+</head>
+<body><div class="wrap">
+<p><a href="../">← Joy Sutradhar</a> · <a href="./">All free tools</a> · <a href="../blog/">Blog</a></p>
+<h1>Freelancer Take-Home Calculator Bangladesh</h1>
+<p class="mut">A $100 order is not ৳12,000 in your hand. Between the gig price and your pocket sit three cuts: the platform fee, the withdrawal route, and currency conversion. This calculator shows every cut — and the 2.5% government cash incentive most freelancers never claim. ফ্রিল্যান্সারদের আসল হিসাব, এক জায়গায়।</p>
+
+<div class="box">
+<label>Platform</label>
+<select id="platform"><option value="20">Fiverr (20% fee)</option><option value="10">Upwork (typical 10% fee)</option><option value="0">Direct client (0% platform fee)</option></select>
+<label>Order amount (USD $)</label><input id="amount" type="number" value="100" min="0" step="any">
+<label>Withdrawal route</label>
+<select id="route">
+<option value="payoneer-bank">Payoneer → local bank ($1 fee, ~2% conversion)</option>
+<option value="upwork-bank">Upwork direct to local bank ($0.99 fee)</option>
+<option value="payoneer-bkash">Payoneer → bKash (3% + $1, no incentive)</option>
+<option value="wire">Bank wire / SWIFT ($50 fee)</option>
+</select>
+<label>Dollar rate (৳ per $1)</label><input id="rate" type="number" value="121" step="any">
+<label><input id="incentive" type="checkbox" checked style="width:auto"> Add 2.5% cash incentive (bank routes only)</label>
+<div class="big" id="result">—</div>
+<div id="breakdown"></div>
+<button onclick="copyResult()">Copy result</button>
+<button onclick="shareWA()">Share on WhatsApp</button>
+</div>
+
+<div class="box">
+<h2>Reverse pricing: charge backwards</h2>
+<p class="mut">Decide what you must keep, then add the fees on top. Enter your target taka and see the order price to quote.</p>
+<label>I want to keep (৳)</label><input id="target" type="number" value="10000" step="any">
+<div class="big" id="reverse">—</div>
+</div>
+
+<h2>How the money leaks</h2>
+<p>Fiverr keeps <strong>20%</strong> of every order, extra and tip. Upwork charges a variable <strong>0–15%</strong> per contract, commonly near 10%. Then the route home takes its cut: Payoneer conversion can cost up to 2%, Payoneer-to-bKash about 3% plus $1, a wire a flat $50. Received through a bank as IT export earnings, the same money can earn Bangladesh Bank's <strong>2.5% cash incentive</strong> — on $1,000 that is roughly ৳3,000 most freelancers leave behind by choosing bKash for speed.</p>
+<p>Rates checked December 2026 from platform and provider pages. Fees change; the confirmation screen in your app is always final. This is an estimate, not financial advice.</p>
+
+<h2>FAQ</h2>
+<h3>How much from a $100 Fiverr order?</h3><p>About $80 after Fiverr's fee, roughly ৳9,300–9,500 through Payoneer to a bank at ৳121/$, before incentive.</p>
+<h3>Why does bKash lose on big payouts?</h3><p>Speed costs: ~3% + $1, possible cash-out charge, and no 2.5% incentive. On $1,000 that can be ৳4,000+ less than a bank route.</p>
+<h3>Who built this?</h3><p><a href="../about.html">Joy Sutradhar</a>, Django backend engineer and AI automation mentor at Fridaysoft, Dhaka. I teach freelancers and beginners to <a href="../blog/ai-automation-course-bangladesh.html">build automation skills that clients pay for</a>.</p>
+<p class="mut">More free tools: <a href="f-commerce-profit-calculator-bangladesh.html">F-commerce profit calculator</a> · <a href="electricity-bill-calculator-bangladesh.html">Electricity bill calculator</a></p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=n=>'৳'+Math.round(n).toLocaleString('en-IN');
+function calc(amount,feePct,route,rate,incentive){
+  const afterPlatform=amount*(1-feePct/100);
+  let usd=afterPlatform,convLoss=0,fixed=0;
+  if(route==='payoneer-bank'){fixed=1;usd-=1;convLoss=usd*0.02;usd-=convLoss;}
+  if(route==='upwork-bank'){fixed=0.99;usd-=0.99;}
+  if(route==='payoneer-bkash'){fixed=1;const pct=afterPlatform*0.03;usd=afterPlatform-pct-1;convLoss=pct;}
+  if(route==='wire'){fixed=50;usd-=50;}
+  let bdt=Math.max(usd,0)*rate;
+  let inc=0;
+  if(incentive && route!=='payoneer-bkash'){inc=bdt*0.025;bdt+=inc;}
+  return {afterPlatform,fixed,convLoss,usd:Math.max(usd,0),inc,bdt};
+}
+function update(){
+  const amount=parseFloat($('amount').value)||0,fee=parseFloat($('platform').value),
+        route=$('route').value,rate=parseFloat($('rate').value)||121,inc=$('incentive').checked;
+  const r=calc(amount,fee,route,rate,inc);
+  $('result').textContent=fmt(r.bdt)+' in hand';
+  $('breakdown').innerHTML='<table>'+
+   '<tr><td>Order value</td><td>$'+amount.toFixed(2)+'</td></tr>'+
+   '<tr><td>After platform fee ('+fee+'%)</td><td>$'+r.afterPlatform.toFixed(2)+'</td></tr>'+
+   '<tr><td>Withdrawal fixed fee</td><td>-$'+r.fixed.toFixed(2)+'</td></tr>'+
+   '<tr><td>Conversion / route % loss</td><td>-$'+r.convLoss.toFixed(2)+'</td></tr>'+
+   '<tr><td>Dollars converted</td><td>$'+r.usd.toFixed(2)+' × ৳'+rate+'</td></tr>'+
+   (r.inc?'<tr><td>2.5% cash incentive</td><td>+'+fmt(r.inc)+'</td></tr>':'')+
+   '<tr><td><strong>You keep</strong></td><td><strong>'+fmt(r.bdt)+'</strong> ('+(amount?Math.round(r.bdt/(amount*rate)*100):0)+'% of order value in taka)</td></tr></table>';
+  const target=parseFloat($('target').value)||0;
+  let lo=0,hi=100000;
+  for(let i=0;i<60;i++){const mid=(lo+hi)/2;calc(mid,fee,route,rate,inc).bdt<target?lo=mid:hi=mid;}
+  $('reverse').textContent='Quote $'+hi.toFixed(2);
+}
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',update));update();
+function copyResult(){navigator.clipboard&&navigator.clipboard.writeText('Freelancer take-home: '+$('result').textContent+' — calculated at joysutradhar.pro.bd/tools/');}
+function shareWA(){window.open('https://wa.me/?text='+encodeURIComponent('Freelancer take-home calculator Bangladesh: '+$('result').textContent+' https://joysutradhar.pro.bd/tools/freelancer-take-home-calculator-bangladesh.html'));}
+</script>
+</body></html>

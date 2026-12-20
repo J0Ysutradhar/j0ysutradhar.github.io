@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>F-Commerce Profit Calculator Bangladesh: COD, Courier, Ads & Returns (2026)</title>
+<meta name="description" content="Real profit per Facebook shop COD order in Bangladesh after product cost, courier fee, COD charge, packing, ad cost and returns. See monthly profit and the return rate where you start losing money. Free.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://joysutradhar.pro.bd/tools/f-commerce-profit-calculator-bangladesh.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Joy Sutradhar Portfolio">
+<meta property="og:title" content="F-Commerce Profit Calculator Bangladesh">
+<meta property="og:description" content="Selling price is not profit. Courier, COD, ads and returns decide what your Facebook shop really keeps.">
+<meta property="og:url" content="https://joysutradhar.pro.bd/tools/f-commerce-profit-calculator-bangladesh.html">
+<meta property="og:image" content="https://joysutradhar.pro.bd/og-image.svg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+body{font-family:Inter,Arial,sans-serif;background:#0f172a;color:#fffdf1;margin:0;line-height:1.6}
+.wrap{max-width:860px;margin:0 auto;padding:32px 20px 64px}a{color:#ff9644}
+h1{font-size:2rem;line-height:1.2}.mut{color:#cbd5e1}
+.box{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:24px;margin:20px 0}
+label{display:block;margin:14px 0 4px;font-weight:700}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fffdf1;font-size:1rem;box-sizing:border-box}
+.big{font-size:2.4rem;font-weight:800;color:#ffce99}
+table{width:100%;border-collapse:collapse;margin:12px 0}td{border-bottom:1px solid #334155;padding:8px}
+button{background:#ff9644;color:#562f00;border:0;padding:12px 20px;border-radius:10px;font-weight:800;cursor:pointer;margin:8px 8px 0 0}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebApplication","name":"F-Commerce Profit Calculator Bangladesh","url":"https://joysutradhar.pro.bd/tools/f-commerce-profit-calculator-bangladesh.html","applicationCategory":"BusinessApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"BDT"},"author":{"@id":"https://joysutradhar.pro.bd/#person"}},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"How do I calculate real profit on a COD order in Bangladesh?","acceptedAnswer":{"@type":"Answer","text":"Profit per delivered order = selling price + delivery charge paid by customer − product cost − courier fee − COD charge − packing − ad cost per order. Then subtract returned orders: each return costs the delivery and return charge and earns nothing, so spread that loss across delivered orders."}},
+{"@type":"Question","name":"What return rate makes a Facebook shop lose money?","acceptedAnswer":{"@type":"Answer","text":"It depends on margin. Break-even return rate = (profit left from a delivered order − ad cost − packing) ÷ (profit left + cost of a returned parcel). The calculator above shows your exact break-even rate."}}
+]}]}
+</script>
+</head>
+<body><div class="wrap">
+<p><a href="../">← Joy Sutradhar</a> · <a href="./">All free tools</a> · <a href="../blog/">Blog</a></p>
+<h1>F-Commerce Profit Calculator Bangladesh</h1>
+<p class="mut">A Facebook shop can sell a lot and still make little. The courier takes delivery + COD charge, ads take their share, and returned parcels earn nothing while still costing money. Enter your numbers — see real profit per order, per month, and the return rate where profit becomes loss. ফেসবুক শপের আসল লাভের হিসাব।</p>
+
+<div class="box">
+<label>Selling price (৳)</label><input id="price" type="number" value="1200">
+<label>Product cost (৳)</label><input id="cost" type="number" value="520">
+<label>Delivery charge customer pays (৳)</label><input id="dcust" type="number" value="100">
+<label>Courier fee you pay (৳)</label><input id="courier" type="number" value="110">
+<label>COD charge (%)</label><input id="cod" type="number" value="1" step="any">
+<label>Packing per order (৳)</label><input id="pack" type="number" value="15">
+<label>Ad cost per order received (৳)</label><input id="ad" type="number" value="100">
+<label>Orders shipped per month</label><input id="orders" type="number" value="300">
+<label>Return rate (%)</label><input id="ret" type="number" value="15" step="any">
+<label>Return charge per returned parcel (৳)</label><input id="retchg" type="number" value="55">
+<div class="big" id="result">—</div>
+<div id="breakdown"></div>
+<button onclick="copyResult()">Copy result</button>
+<button onclick="shareWA()">Share on WhatsApp</button>
+</div>
+
+<h2>The formula sellers skip</h2>
+<p>Profit per delivered order = price + delivery charge − product − courier − COD charge − packing. Then the honest part: profit per <em>shipped</em> order = (1 − return rate) × delivered profit − return rate × return cost − ad cost. A product that looks like ৳583 profit can be ৳369 real profit once returns and ads are counted. Judge ads only on finished orders — delivered or returned — never on orders placed.</p>
+<p>Built by <a href="../about.html">Joy Sutradhar</a>, Django backend engineer and AI automation mentor at Fridaysoft, Dhaka. Want this calculation running automatically on every real order, with WhatsApp follow-ups that cut returns? <a href="../services/ai-automation-engineer.html">See AI automation services</a> or read about <a href="../blog/n8n-automation-bangladesh.html">n8n automation in Bangladesh</a>.</p>
+<p class="mut">More free tools: <a href="freelancer-take-home-calculator-bangladesh.html">Freelancer take-home calculator</a> · <a href="electricity-bill-calculator-bangladesh.html">Electricity bill calculator</a></p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=n=>'৳'+Math.round(n).toLocaleString('en-IN');
+function update(){
+ const v=id=>parseFloat($(id).value)||0;
+ const price=v('price'),cost=v('cost'),dcust=v('dcust'),courier=v('courier'),cod=v('cod')/100,
+ pack=v('pack'),ad=v('ad'),orders=v('orders'),ret=v('ret')/100,retchg=v('retchg');
+ const codFee=(price+dcust)*cod;
+ const delivered=price+dcust-cost-courier-codFee-pack;
+ const returnCost=courier+retchg+pack;
+ const perShipped=(1-ret)*delivered-ret*returnCost-ad;
+ const perDelivered=orders*(1-ret)>0?perShipped/(1-ret):0;
+ const monthly=perShipped*orders;
+ const be=(delivered-ad)/(delivered+returnCost)*100;
+ $('result').textContent=fmt(monthly)+' / month real profit';
+ $('breakdown').innerHTML='<table>'+
+ '<tr><td>Profit per delivered order (before ads/returns)</td><td>'+fmt(delivered)+'</td></tr>'+
+ '<tr><td>COD charge per order</td><td>'+fmt(codFee)+'</td></tr>'+
+ '<tr><td>Cost of one returned parcel</td><td>'+fmt(returnCost)+'</td></tr>'+
+ '<tr><td><strong>Real profit per delivered order</strong></td><td><strong>'+fmt(perDelivered)+'</strong></td></tr>'+
+ '<tr><td>Real profit per shipped order</td><td>'+fmt(perShipped)+'</td></tr>'+
+ '<tr><td>Margin on selling price</td><td>'+(price?Math.round(perDelivered/price*100):0)+'%</td></tr>'+
+ '<tr><td><strong>Loss begins above return rate</strong></td><td><strong>'+be.toFixed(1)+'%</strong></td></tr></table>';
+}
+document.querySelectorAll('input').forEach(e=>e.addEventListener('input',update));update();
+function copyResult(){navigator.clipboard&&navigator.clipboard.writeText('F-commerce real profit: '+$('result').textContent+' — calculated at joysutradhar.pro.bd/tools/');}
+function shareWA(){window.open('https://wa.me/?text='+encodeURIComponent('F-Commerce Profit Calculator Bangladesh: '+$('result').textContent+' https://joysutradhar.pro.bd/tools/f-commerce-profit-calculator-bangladesh.html'));}
+</script>
+</body></html>
