@@ -14,7 +14,7 @@
   </url>
   <url>
     <loc>https://joysutradhar.pro.bd/blog/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
   </url>
   <url>
     <loc>https://joysutradhar.pro.bd/blog/backend-engineer-in-dhaka.html</loc>
@@ -82,7 +82,7 @@
   </url>
   <url>
     <loc>https://joysutradhar.pro.bd/blog/n8n-ai-agents.html</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-21</lastmod>
   </url>
   <url>
     <loc>https://joysutradhar.pro.bd/blog/django-developer-cost-bangladesh.html</loc>
@@ -119,5 +119,9 @@
   <url>
     <loc>https://joysutradhar.pro.bd/tools/electricity-bill-calculator-bangladesh.html</loc>
     <lastmod>2026-12-20</lastmod>
+  </url>
+  <url>
+    <loc>https://joysutradhar.pro.bd/blog/mcp-server-django.html</loc>
+    <lastmod>2026-12-21</lastmod>
   </url>
 </urlset>

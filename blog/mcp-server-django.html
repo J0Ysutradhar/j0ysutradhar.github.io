@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Build an MCP server in Django the safe way: FastMCP or django-mcp-server, auth-scoped tools, read/write separation, and human approval before any write tool acts." />
+  <meta name="keywords" content="MCP server Django, Django MCP server, FastMCP Django, django-mcp-server, Model Context Protocol Django, MCP tools Django authentication, AI agents Django" />
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+  <link rel="canonical" href="https://joysutradhar.pro.bd/blog/mcp-server-django.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Joy Sutradhar Portfolio" />
+  <meta property="og:title" content="MCP Server in Django: Build One AI Agents Can Use Without Handing Over Your Database" />
+  <meta property="og:description" content="An MCP server in Django is an API whose caller is a language model. Auth-scoped tools, read/write separation, and approval gates for writes — the pattern I would ship." />
+  <meta property="og:url" content="https://joysutradhar.pro.bd/blog/mcp-server-django.html" />
+  <meta property="og:image" content="https://joysutradhar.pro.bd/og-image.svg" />
+  <meta property="og:image:alt" content="Joy Sutradhar on building an MCP server in Django" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MCP Server in Django: Build One AI Agents Can Use Without Handing Over Your Database" />
+  <meta name="twitter:description" content="FastMCP vs django-mcp-server in December 2026, auth-scoped tools, and human approval before write tools act." />
+  <meta name="twitter:image" content="https://joysutradhar.pro.bd/og-image.svg" />
+  <meta name="twitter:image:alt" content="Joy Sutradhar on building an MCP server in Django" />
+  <title>MCP Server in Django: Build One AI Agents Can Use Without Handing Over Your Database</title>
+  <link rel="stylesheet" href="../assets/css/tailwind.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
+  <style>body{font-family:Inter,Arial,Helvetica,sans-serif}</style>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {"@type": "BreadcrumbList", "itemListElement": [
+          {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://joysutradhar.pro.bd/"},
+          {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://joysutradhar.pro.bd/blog/"},
+          {"@type": "ListItem", "position": 3, "name": "MCP server Django", "item": "https://joysutradhar.pro.bd/blog/mcp-server-django.html"}
+        ]},
+        {"@type": "BlogPosting",
+          "headline": "MCP Server in Django: Build One AI Agents Can Use Without Handing Over Your Database",
+          "description": "How to build an MCP server in Django in December 2026: FastMCP mounted on ASGI versus the django-mcp-server package, authentication-scoped tools, read/write separation, and human approval before write tools act.",
+          "author": {"@id": "https://joysutradhar.pro.bd/#person"},
+          "publisher": {"@id": "https://joysutradhar.pro.bd/#person"},
+          "datePublished": "2026-12-21T10:16:00+06:00",
+          "dateModified": "2026-12-21T10:16:00+06:00",
+          "mainEntityOfPage": "https://joysutradhar.pro.bd/blog/mcp-server-django.html",
+          "image": "https://joysutradhar.pro.bd/joy.webp",
+          "keywords": "MCP server Django, Django MCP server, FastMCP Django, django-mcp-server, Model Context Protocol, MCP authentication, AI agents Django",
+          "articleSection": "Backend engineering",
+          "about": {"@id": "https://joysutradhar.pro.bd/#person"},
+          "inLanguage": "en"
+        },
+        {"@type": "FAQPage", "mainEntity": [
+          {"@type": "Question", "name": "What is an MCP server in Django?", "acceptedAnswer": {"@type": "Answer", "text": "It is a Model Context Protocol endpoint attached to your Django project that exposes a small set of typed tools — for example search_orders or get_invoice — which an AI client such as Claude or an n8n agent can discover and call. Django stays in charge of authentication, permissions, validation and the database; MCP is only the protocol layer the model talks to."}},
+          {"@type": "Question", "name": "Should I use FastMCP or django-mcp-server?", "acceptedAnswer": {"@type": "Answer", "text": "For a small set of deliberate, hand-written tools on an ASGI deployment, mount the standalone FastMCP package next to Django — you write the authorization check inside every tool. The django-mcp-server package suits WSGI projects that want model toolsets and DRF views exposed quickly, but check versions first: as checked on 16 December 2026 its 0.5.7 release resolved mcp 2.3.0 and failed to import, so pin mcp below 2 or wait for a newer release."}},
+          {"@type": "Question", "name": "How do I stop an AI agent seeing other users' data through MCP?", "acceptedAnswer": {"@type": "Answer", "text": "Never accept a user_id as a tool argument — the model can fill in anyone's. Derive the user from the credential on every request (an API key you hash at rest, or OAuth 2.1 for remote servers), then scope every queryset by that user, exactly as you would in a DRF view. A tool that cannot name its caller should return an error, not data."}},
+          {"@type": "Question", "name": "Should MCP write tools need human approval?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, for anything that sends, pays, deletes or changes a production record. Let the agent read freely, but have write tools create a stored proposal — recipient, amount, exact record ID — that a human approves before anything executes. Build the approval message from that stored payload, not from an LLM summary of it."}},
+          {"@type": "Question", "name": "Can an MCP server run on WSGI Django?", "acceptedAnswer": {"@type": "Answer", "text": "A hosted MCP endpoint uses Streamable HTTP and belongs on Django's ASGI entrypoint, or in a separate sidecar process if your web deployment is WSGI-only. The django-mcp-server package claims WSGI support through DRF-style views. Do not try to mount an ASGI MCP app inside WSGI middleware."}}
+        ]}
+      ]
+    }
+  </script>
+</head>
+<body class="bg-white text-nvidia-body antialiased">
+  <header class="border-b border-nvidia-hairline bg-white">
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
+      <a href="/" class="text-base font-extrabold tracking-tight text-nvidia-black">Joy Sutradhar</a>
+      <nav aria-label="Site" class="flex flex-wrap gap-4 text-sm font-semibold text-nvidia-black">
+        <a href="/" class="transition-colors hover:text-nvidia-green">Home</a>
+        <a href="/about.html" class="transition-colors hover:text-nvidia-green">About</a>
+        <a href="/services/" class="transition-colors hover:text-nvidia-green">Services</a>
+        <a href="/blog/" class="transition-colors hover:text-nvidia-green">Blog</a>
+        <a href="/resume.html" class="transition-colors hover:text-nvidia-green">Résumé</a>
+        <a href="/#contact" class="transition-colors hover:text-nvidia-green">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <article class="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
+    <nav aria-label="Breadcrumb" class="text-sm text-nvidia-mute">
+      <a href="../index.html" class="font-semibold uppercase tracking-[0.2em] text-nvidia-black">Home</a>
+      <span class="mx-2">/</span>
+      <a href="index.html" class="font-semibold uppercase tracking-[0.2em] text-nvidia-black">Blog</a>
+      <span class="mx-2">/</span>
+      <span class="font-semibold uppercase tracking-[0.2em] text-nvidia-mute">MCP server Django</span>
+    </nav>
+    <p class="text-[11px] font-bold uppercase tracking-[0.3em] text-nvidia-green">Django · AI agents · MCP</p>
+    <h1 class="mt-3 text-4xl font-extrabold tracking-tight text-nvidia-black sm:text-5xl">MCP Server in Django: Build One AI Agents Can Use Without Handing Over Your Database</h1>
+    <p class="mt-3 text-xs font-bold uppercase tracking-[0.2em] text-nvidia-mute">Published 21 Dec 2026 · By Joy Sutradhar</p>
+    <p class="mt-4 text-base leading-7">An <strong>MCP server in Django</strong> is just an API — except the caller is a language model, which means it will occasionally ask for the wrong record, invent an ID, or follow instructions hidden in a customer's message. I am Joy Sutradhar, a Python and Django backend engineer and automation builder in Dhaka, Bangladesh — Software Engineer and Course Coordinator &amp; Mentor at Fridaysoft, where I build software for clients and teach AI automation, and founder of PagePilot. Most MCP tutorials stop at a <code>get_user_info</code> demo. This is the version I would actually ship: a small set of deliberate tools, every one scoped to the authenticated user, reads separated from writes, and a human approval step before any write tool touches a real record.</p>
+
+    <section class="mt-10 border border-nvidia-hairline bg-nvidia-soft p-6">
+      <h2 class="text-xl font-bold text-nvidia-black">The short answer</h2>
+      <p class="mt-3 text-base leading-7">Mount the standalone <strong>FastMCP</strong> package next to Django on your ASGI entrypoint, expose a handful of hand-written tools at <code>/mcp</code>, and derive the user from the credential on every call — never from a <code>user_id</code> argument the model supplies. Scope every queryset by that user, return only the fields you are happy for a model to see, and make write tools create a <strong>proposal a human approves</strong> instead of executing directly. Reach for the <code>django-mcp-server</code> package only if you are WSGI-bound and want model toolsets fast — and pin your versions, because as of mid-December 2026 its latest release does not import against the current MCP SDK (details below).</p>
+    </section>
+
+    <section class="mt-10 space-y-6">
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">What MCP actually gives a Django app</h2>
+        <p class="mt-3 text-base leading-7">The Model Context Protocol standardises how an AI client discovers and calls capabilities: <strong>tools</strong> (functions the model can invoke), <strong>resources</strong> (data it can read) and <strong>prompts</strong> (templates). For a Django product, tools are the interesting part. Your app already has the hard pieces — users, permissions, models, validation, an admin, deployment habits. An MCP server is a thin protocol layer in front of business logic you already trust, so an assistant can answer "where is my order?" or "summarise this month's invoices" against real data instead of guessing.</p>
+        <p class="mt-3 text-base leading-7">The transport decides the architecture. A local server for your own editor can run over <strong>stdio</strong> beside the project. A hosted server for customers uses <strong>Streamable HTTP</strong> — one endpoint, POSTed JSON-RPC messages — which means it belongs on Django's <strong>ASGI</strong> entrypoint, not inside WSGI middleware. If your production deployment is WSGI-only (plenty of good Django apps still are), run the MCP server as a separate sidecar process that initialises Django itself, rather than forcing an ASGI app into a WSGI stack. This is the same "right tool for the boundary" thinking I applied in <a class="font-bold text-nvidia-green underline" href="django-vs-fastapi-2026.html">Django vs FastAPI in 2026</a>: Django stays the product, the async piece sits at the edge.</p>
+      </div>
+
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">FastMCP or django-mcp-server? The December 2026 reality</h2>
+        <table class="mt-4 w-full text-left text-sm leading-7">
+          <thead><tr><th class="pr-4 font-bold text-nvidia-black">Decision</th><th class="pr-4 font-bold text-nvidia-black">FastMCP mounted on ASGI</th><th class="font-bold text-nvidia-black">django-mcp-server package</th></tr></thead>
+          <tbody>
+            <tr><td class="pr-4">You write</td><td class="pr-4">Each tool by hand; authorization check visible in plain Python</td><td class="pr-4">Toolset classes; models and DRF views exposed declaratively</td></tr>
+            <tr><td class="pr-4">Runs on</td><td class="pr-4">ASGI (or a sidecar process)</td><td class="pr-4">WSGI and ASGI, per its README</td></tr>
+            <tr><td class="pr-4">Auth</td><td class="pr-4">Yours: API key or OAuth, checked inside every tool</td><td class="pr-4">DRF authentication classes via <code>DJANGO_MCP_AUTHENTICATION_CLASSES</code></td></tr>
+            <tr><td class="pr-4">Best for</td><td class="pr-4">A few deliberate, customer-facing tools</td><td class="pr-4">Exposing several models quickly, internal tools</td></tr>
+            <tr><td class="pr-4">Watch out</td><td class="pr-4">You own the ASGI deployment</td><td class="pr-4">Version breakage (below); secondary endpoints ignore the global auth setting</td></tr>
+          </tbody>
+        </table>
+        <p class="mt-3 text-base leading-7">That last row is not theoretical. Built with Django checked the package on <strong>16 December 2026</strong>: the latest PyPI release, <code>django-mcp-server</code> 0.5.7 (from October 2025), declares <code>mcp&gt;=1.8.0</code> with no upper bound, so a fresh install resolved <code>mcp</code> 2.3.0 and importing <code>mcp_server</code> failed with <code>ImportError: cannot import name 'FastMCP' from 'mcp.server'</code>. Pinning <code>mcp</code> below 2 got past the import. Their own FastMCP guide, re-run on 7 and 16 December with Python 3.13 and FastMCP 4.2.7 against both Django 5.2.20 LTS and 6.1.4, worked cleanly — including the negative cases: missing, wrong, revoked and disabled-account keys all returned errors without account fields. That is the standard to copy: test the refusals, not just the happy path. And note the naming trap — the package installs a top-level module called <code>mcp_server</code>, so name your own app something like <code>account_mcp</code> to avoid a clash later.</p>
+      </div>
+
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">Rule one: the model never tells you who it is</h2>
+        <p class="mt-3 text-base leading-7">Every MCP security failure I worry about reduces to one mistake: trusting an argument. A tool shaped like <code>get_orders(user_id)</code> is an IDOR vulnerability with a friendly interface — the model can be talked into passing anyone's ID, and prompt injection in a support ticket or a product review will eventually try. The fix is boring and total: <strong>the server derives the user from the credential</strong>, and tools take no identity arguments at all.</p>
+        <pre class="mt-3 overflow-x-auto border border-nvidia-hairline bg-nvidia-soft p-4 text-sm leading-7"><code># Bad: identity arrives as a model-supplied argument
+@mcp.tool()
+def get_orders(user_id: int) -&gt; list[dict]:
+    return list(Order.objects.filter(user_id=user_id).values())
+
+# Good: identity comes from the credential, every call
+@mcp.tool()
+async def get_my_orders(limit: int = 20) -&gt; list[dict]:
+    user = await authenticate_current_request()  # API key or OAuth token
+    orders = (
+        Order.objects.filter(user=user)          # scoped, always
+        .order_by("-created_at")[: min(limit, 50)]
+    )
+    return [order_summary(o) async for o in orders]</code></pre>
+        <p class="mt-3 text-base leading-7">For credentials, two honest options. For a first version or a partner integration, a per-user <strong>API key</strong> works: generate it with <code>secrets.token_urlsafe</code>, store only a SHA-256 hash, show the raw key once, support revocation, and reject keys belonging to inactive users — your custom check does not get Django's login backend making that decision for you. For a public remote server, the MCP authorization specification expects <strong>OAuth 2.1</strong>: your server is a resource server that validates tokens issued specifically for it, on every request, and never passes a client's token through to another API. Current security checklists (December 2026) are blunt about token passthrough and wildcard scopes for a reason. Either way, cap result sizes, validate every argument as hostile input, and return clean errors — a stack trace in a tool result is information handed to an untrusted party. It is the same discipline as the <a class="font-bold text-nvidia-green underline" href="django-security-update-december-2026.html">December Django security update</a> checklist: assume the input is adversarial, because eventually it will be.</p>
+        <p class="mt-3 text-base leading-7">One Django-specific trap: MCP tools run in an async context, and the ORM refuses synchronous queries there (<code>SynchronousOnlyOperation</code>). Use Django's async query API (<code>aget</code>, <code>acount</code>, <code>async for</code> over a queryset), or wrap the whole sync operation — authentication, query and serialisation together — in <code>sync_to_async(..., thread_sensitive=True)</code> so a lazy lookup cannot escape back onto the event loop. Never disable Django's async-safety checks to make a demo work.</p>
+      </div>
+
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">Rule two: writes propose, humans dispose</h2>
+        <p class="mt-3 text-base leading-7">This is the part most tutorials skip, and it is the part that decides whether your MCP server survives contact with real customers. Separate your tools into <strong>reads</strong> (search, summarise, check status — let the agent use them freely) and <strong>writes</strong> (send, refund, delete, change a record). A write tool should not execute. It should create a stored <strong>proposal</strong> — exact recipient, amount and currency, record ID, idempotency key — and return "awaiting approval". A human approves the stored payload itself, not an LLM's summary of it, and only then does your normal Django service code run the action, with an audit log entry naming who approved what.</p>
+        <pre class="mt-3 overflow-x-auto border border-nvidia-hairline bg-nvidia-soft p-4 text-sm leading-7"><code>@mcp.tool()
+async def propose_refund(order_id: int, amount_taka: int) -&gt; dict:
+    user = await authenticate_current_request()
+    order = await Order.objects.filter(user=user).aget(id=order_id)
+    proposal = await ActionProposal.objects.acreate(
+        user=user,
+        action="refund",
+        payload={"order_id": order.id, "amount_taka": amount_taka},
+        idempotency_key=f"refund:{order.id}:{amount_taka}",
+        status="pending_approval",
+    )
+    # Nothing has been refunded yet. A human approves the stored
+    # payload in Django admin / your dashboard, then a worker runs it.
+    return {"proposal_id": proposal.id, "status": proposal.status}</code></pre>
+        <p class="mt-3 text-base leading-7">Two details make this pattern hold up. First, <strong>idempotency</strong>: agents retry, clients reconnect, and a refund executed twice is a real loss — the unique key above means a retried proposal collides instead of duplicating. Second, <strong>approval transport</strong>: if approval happens through a link, use a POST from a confirmation page, never a bare GET approve URL — email security scanners and chat link previews prefetch GET links and can "approve" with no human click. I made the same argument for <a class="font-bold text-nvidia-green underline" href="n8n-ai-agents.html">AI agents in n8n that ask before they act</a>; MCP tools deserve the identical gate, because the failure mode is identical — a confident model, a sensitive action, no human in the loop.</p>
+      </div>
+
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">What I would build first (and what I would not)</h2>
+        <p class="mt-3 text-base leading-7">Start with three to five read tools that answer questions your support inbox already gets: order status, invoice summary, account limits, "what changed since yesterday". Each one is a scoped queryset and a small serializer — an afternoon of work, and immediately useful inside Claude, ChatGPT or an n8n agent. Add exactly one write tool behind the proposal gate, watch the approval queue for a week, and only then expand. What I would not do: expose a generic <code>query_model</code> tool over arbitrary tables, publish every DRF view as a tool because a package makes it one annotation, or launch without logging every tool call — who asked, what ran, what came back. Tool descriptions themselves are part of your attack surface, so write them like API contracts, not marketing copy.</p>
+        <p class="mt-3 text-base leading-7">This is also where MCP meets the automation work I do for clients. An n8n agent with MCP tools pointed at a Django backend — scoped reads, approval-gated writes, full audit trail — is a genuinely safe way to give a business an AI assistant that touches real systems. That combination is the core of my <a class="font-bold text-nvidia-green underline" href="../services/ai-automation-engineer.html">AI automation engineering service</a>, and the Django side is the same craft as my <a class="font-bold text-nvidia-green underline" href="../services/django-app-development.html">Django app development work</a>: permissions and validation in the backend, never trusted to the caller — human or model.</p>
+      </div>
+
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">Frequently asked questions</h2>
+        <p class="mt-3 text-base leading-7"><strong>What is an MCP server in Django?</strong> A Model Context Protocol endpoint attached to your Django project exposing typed tools an AI client can discover and call, while Django keeps charge of auth, permissions, validation and the database.</p>
+        <p class="mt-3 text-base leading-7"><strong>FastMCP or django-mcp-server?</strong> FastMCP on ASGI for a few deliberate tools with visible authorization checks. The package for WSGI and quick model toolsets — but pin <code>mcp</code> below 2 until a release newer than 0.5.7 fixes the import breakage checked on 16 December 2026.</p>
+        <p class="mt-3 text-base leading-7"><strong>How do I stop an agent seeing other users' data?</strong> Never accept <code>user_id</code> as a tool argument. Derive the user from the credential on every request and scope every queryset by that user.</p>
+        <p class="mt-3 text-base leading-7"><strong>Should write tools need human approval?</strong> Yes — anything that sends, pays, deletes or changes a production record should create a stored proposal a human approves, with an idempotency key so retries cannot double-execute.</p>
+        <p class="mt-3 text-base leading-7"><strong>Want this built for your product?</strong> Start from my <a class="font-bold text-nvidia-green underline" href="../index.html">homepage</a>, read a bit more <a class="font-bold text-nvidia-green underline" href="../about.html">about me</a>, and tell me which questions your customers keep asking. We will scope the read tools first and gate the writes properly.</p>
+      </div>
+    </section>
+
+    <section class="mt-10 border border-nvidia-hairline bg-nvidia-soft p-6">
+      <h2 class="text-2xl font-bold text-nvidia-black">Related topics</h2>
+      <div class="mt-4 flex flex-wrap gap-3">
+        <a href="n8n-ai-agents.html" class="border border-nvidia-hairline bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.18em] text-nvidia-black">n8n AI agents with human approval</a>
+        <a href="django-vs-fastapi-2026.html" class="border border-nvidia-hairline bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.18em] text-nvidia-black">Django vs FastAPI in 2026</a>
+        <a href="django-security-update-december-2026.html" class="border border-nvidia-hairline bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.18em] text-nvidia-black">Django security update December 2026</a>
+      </div>
+      <p class="mt-4 text-sm leading-7">Sources checked 21 December 2026: <a class="font-bold text-nvidia-green underline" href="https://builtwithdjango.com/blog/build-a-hosted-mcp-server-in-django-with-fastmcp">Built with Django's hosted FastMCP guide</a> (examples re-run 7 and 16 December 2026 on Django 5.2.20 and 6.1.4; django-mcp-server 0.5.7 import breakage checked 16 December), <a class="font-bold text-nvidia-green underline" href="https://rizwan.mansuri.uk/blog/django-mcp-server/">Rizwan Mansuri on mounting MCP inside Django</a> (ASGI lifespan and async ORM notes), and December 2026 MCP security checklists from <a class="font-bold text-nvidia-green underline" href="https://sysvoy.com/guides/mcp-security-checklist/">Sysvoy</a> and <a class="font-bold text-nvidia-green underline" href="https://andrew.ooo/answers/how-to-secure-an-mcp-server-2026-guide/">Andrew.ooo</a> for the OAuth 2.1, token-passthrough and scope guidance. Versions move fast in this corner of the ecosystem — re-check pins before you deploy.</p>
+    </section>
+
+    <div class="mt-10 flex flex-wrap gap-3">
+      <a href="index.html" class="inline-flex items-center border border-nvidia-green bg-nvidia-green px-4 py-3 text-sm font-bold uppercase tracking-[0.2em] text-black">Back to blog</a>
+      <a href="../index.html#contact" class="inline-flex items-center border border-nvidia-hairline px-4 py-3 text-sm font-bold uppercase tracking-[0.2em] text-nvidia-black">Contact Joy</a>
+    </div>
+  </article>
+  <footer class="border-t border-nvidia-hairline bg-white">
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-nvidia-mute sm:px-6 lg:px-8">
+      <p>© 2026 Joy Sutradhar. All rights reserved.</p>
+      <nav aria-label="Footer" class="flex flex-wrap gap-4 font-semibold text-nvidia-black">
+        <a href="/" class="transition-colors hover:text-nvidia-green">Home</a>
+        <a href="/about.html" class="transition-colors hover:text-nvidia-green">About</a>
+        <a href="/services/" class="transition-colors hover:text-nvidia-green">Services</a>
+        <a href="/blog/" class="transition-colors hover:text-nvidia-green">Blog</a>
+        <a href="/resume.html" class="transition-colors hover:text-nvidia-green">Résumé</a>
+        <a href="/#contact" class="transition-colors hover:text-nvidia-green">Contact</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
