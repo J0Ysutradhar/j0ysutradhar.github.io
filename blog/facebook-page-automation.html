@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Facebook Page automation by a builder: PagePilot scheduling, analytics and workflow triggers on Django, PostgreSQL, Redis and n8n, and the Meta rules behind it." />
+  <meta name="keywords" content="Facebook Page automation, PagePilot, Facebook automation Bangladesh, Django SaaS, n8n workflow triggers, Messenger automation rules" />
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+  <link rel="canonical" href="https://joysutradhar.pro.bd/blog/facebook-page-automation.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Joy Sutradhar Portfolio" />
+  <meta property="og:title" content="Facebook Page Automation in 2026: What I Built With PagePilot, Django and n8n" />
+  <meta property="og:description" content="Most Facebook Page automation guides compare tools. I built one. Here is what PagePilot actually does, the stack behind it, and the Meta rules nobody can automate around." />
+  <meta property="og:url" content="https://joysutradhar.pro.bd/blog/facebook-page-automation.html" />
+  <meta property="og:image" content="https://joysutradhar.pro.bd/og-image.svg" />
+  <meta property="og:image:alt" content="Joy Sutradhar on Facebook Page automation with PagePilot, Django and n8n" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Facebook Page Automation in 2026: What I Built With PagePilot, Django and n8n" />
+  <meta name="twitter:description" content="Scheduling, analytics and workflow triggers, built on Django, PostgreSQL, Redis and n8n. A PagePilot case study from Bangladesh." />
+  <meta name="twitter:image" content="https://joysutradhar.pro.bd/og-image.svg" />
+  <meta name="twitter:image:alt" content="Joy Sutradhar on Facebook Page automation with PagePilot, Django and n8n" />
+  <title>Facebook Page Automation in 2026: What I Built With PagePilot, Django and n8n</title>
+  <link rel="stylesheet" href="../assets/css/tailwind.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
+  <style>body{font-family:Inter,Arial,Helvetica,sans-serif}</style>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {"@type": "BreadcrumbList", "itemListElement": [
+          {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://joysutradhar.pro.bd/"},
+          {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://joysutradhar.pro.bd/blog/"},
+          {"@type": "ListItem", "position": 3, "name": "Facebook Page automation", "item": "https://joysutradhar.pro.bd/blog/facebook-page-automation.html"}
+        ]},
+        {"@type": "BlogPosting",
+          "headline": "Facebook Page Automation in 2026: What I Built With PagePilot, Django and n8n",
+          "description": "A builder's case study of Facebook Page automation: PagePilot's scheduling, analytics and workflow triggers on Django, PostgreSQL, Redis and n8n, plus the Meta messaging rules that constrain every automation design.",
+          "author": {"@id": "https://joysutradhar.pro.bd/#person"},
+          "publisher": {"@id": "https://joysutradhar.pro.bd/#person"},
+          "datePublished": "2026-12-23T10:16:00+06:00",
+          "dateModified": "2026-12-23T10:16:00+06:00",
+          "mainEntityOfPage": "https://joysutradhar.pro.bd/blog/facebook-page-automation.html",
+          "image": "https://joysutradhar.pro.bd/joy.webp",
+          "keywords": "Facebook Page automation, PagePilot, Facebook automation Bangladesh, Django SaaS, n8n workflow triggers",
+          "articleSection": "Automation",
+          "about": {"@id": "https://joysutradhar.pro.bd/#person"},
+          "inLanguage": "en"
+        },
+        {"@type": "FAQPage", "mainEntity": [
+          {"@type": "Question", "name": "What is Facebook Page automation?", "acceptedAnswer": {"@type": "Answer", "text": "Facebook Page automation means using software connected to your Page through Meta's official APIs to schedule posts, collect analytics, and trigger workflows when something happens on the Page. It is not browser scripts that log in as you. Meta supports the API route for Pages only; personal profiles and Groups have no supported automation path."}},
+          {"@type": "Question", "name": "What does PagePilot do?", "acceptedAnswer": {"@type": "Answer", "text": "PagePilot is a Facebook Page automation SaaS built by Joy Sutradhar in Bangladesh. It covers post scheduling, Page analytics, and workflow triggers that hand events to n8n automations. The stack is Django, PostgreSQL, Redis and n8n."}},
+          {"@type": "Question", "name": "Can a Facebook Page message people automatically?", "acceptedAnswer": {"@type": "Answer", "text": "Only inside Meta's rules. A Page cannot message someone first. After a person messages the Page, free-form replies are allowed inside a 24-hour standard messaging window. A comment earns exactly one private reply within 7 days. Outside those windows, automated promotional messages are not allowed, and the HUMAN_AGENT tag is only for a real person replying manually within 7 days."}},
+          {"@type": "Question", "name": "Should I buy a Facebook automation tool or build one?", "acceptedAnswer": {"@type": "Answer", "text": "Buy first. Meta Business Suite is free for scheduling and basic inbox replies, schedulers like Buffer start around $5 per channel a month, and Messenger tools like ManyChat start around $17 a month. Build only when automation must connect to your own backend, orders, or CRM in ways the tools cannot, which is the gap PagePilot was built for."}},
+          {"@type": "Question", "name": "Who built PagePilot?", "acceptedAnswer": {"@type": "Answer", "text": "Joy Sutradhar, a Python and Django backend engineer in Dhaka, Bangladesh. He is a Software Engineer and Course Coordinator and Mentor at Fridaysoft, where he builds software for clients and teaches AI automation and web development with AI, and he is the founder and lead developer of PagePilot."}}
+        ]}
+      ]
+    }
+  </script>
+</head>
+<body class="bg-white text-nvidia-body antialiased">
+  <header class="border-b border-nvidia-hairline bg-white">
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
+      <a href="/" class="text-base font-extrabold tracking-tight text-nvidia-black">Joy Sutradhar</a>
+      <nav aria-label="Site" class="flex flex-wrap gap-4 text-sm font-semibold text-nvidia-black">
+        <a href="/" class="transition-colors hover:text-nvidia-green">Home</a>
+        <a href="/about.html" class="transition-colors hover:text-nvidia-green">About</a>
+        <a href="/services/" class="transition-colors hover:text-nvidia-green">Services</a>
+        <a href="/blog/" class="transition-colors hover:text-nvidia-green">Blog</a>
+        <a href="/resume.html" class="transition-colors hover:text-nvidia-green">Résumé</a>
+        <a href="/#contact" class="transition-colors hover:text-nvidia-green">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <article class="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
+    <nav aria-label="Breadcrumb" class="text-sm text-nvidia-mute">
+      <a href="../index.html" class="font-semibold uppercase tracking-[0.2em] text-nvidia-black">Home</a>
+      <span class="mx-2">/</span>
+      <a href="index.html" class="font-semibold uppercase tracking-[0.2em] text-nvidia-black">Blog</a>
+      <span class="mx-2">/</span>
+      <span class="font-semibold uppercase tracking-[0.2em] text-nvidia-mute">Facebook Page automation</span>
+    </nav>
+    <p class="text-[11px] font-bold uppercase tracking-[0.3em] text-nvidia-green">Automation · Case study · Bangladesh</p>
+    <h1 class="mt-3 text-4xl font-extrabold tracking-tight text-nvidia-black sm:text-5xl">Facebook Page Automation in 2026: What I Built With PagePilot, Django and n8n</h1>
+    <p class="mt-3 text-xs font-bold uppercase tracking-[0.2em] text-nvidia-mute">Published 23 Dec 2026 · By Joy Sutradhar</p>
+    <p class="mt-4 text-base leading-7">Search <strong>Facebook Page automation</strong> and you will find tool comparison lists. They are useful, and I will cite the honest prices below, but almost none of them are written by someone who has actually built the thing. I have. I am Joy Sutradhar, a Python and Django backend engineer in Dhaka, Bangladesh, Software Engineer and Course Coordinator &amp; Mentor at Fridaysoft, and founder and lead developer of <strong>PagePilot</strong>, a Facebook Page automation SaaS. This post is the case study version: what PagePilot really does, why the stack is Django, PostgreSQL, Redis and n8n, and the Meta rules that quietly decide what any Page automation is allowed to do, no matter what a sales page promises.</p>
+
+    <section class="mt-10 border border-nvidia-hairline bg-nvidia-soft p-6">
+      <h2 class="text-xl font-bold text-nvidia-black">The short answer</h2>
+      <p class="mt-3 text-base leading-7">Facebook Page automation is software connected to your Page through Meta's official APIs that <strong>schedules posts, collects analytics, and triggers workflows</strong> when events happen on the Page. That is exactly PagePilot's scope: scheduling, analytics, and workflow triggers into n8n. If all you need is scheduling, Meta Business Suite is free and you should use it. If you need Messenger flows, tools like ManyChat start around $17 a month. Building your own only makes sense when the Page has to talk to your own backend, which is where a Django service like PagePilot earns its keep.</p>
+    </section>
+
+    <section class="mt-10 space-y-6">
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">What Facebook Page automation actually covers in 2026</h2>
+        <p class="mt-3 text-base leading-7">The ranking comparison pages agree on the shape of the market, and for once they are right. Automation splits into four jobs, and most tools only do one or two of them well:</p>
+        <table class="mt-4 w-full text-left text-sm leading-7">
+          <thead><tr><th class="pr-4 font-bold text-nvidia-black">Job</th><th class="pr-4 font-bold text-nvidia-black">What it means</th><th class="font-bold text-nvidia-black">Typical starting point</th></tr></thead>
+          <tbody>
+            <tr><td class="pr-4">Scheduling</td><td class="pr-4">Queue posts, stories and Reels ahead of time</td><td class="pr-4">Meta Business Suite, free, 20 minutes to 29 days ahead; Buffer from $5 per channel a month</td></tr>
+            <tr><td class="pr-4">Inbox and Messenger flows</td><td class="pr-4">Instant replies, comment-to-DM flows, chatbot sequences</td><td class="pr-4">ManyChat from about $17 a month for Messenger and comment automation</td></tr>
+            <tr><td class="pr-4">Analytics</td><td class="pr-4">Reach, engagement and post performance in one place</td><td class="pr-4">Built into Business Suite; deeper reporting is where team suites charge $79 a seat and up</td></tr>
+            <tr><td class="pr-4">Workflow triggers</td><td class="pr-4">A Page event starts a process elsewhere: a sheet, a CRM, an order flow, an AI step</td><td class="pr-4">This is PagePilot territory, handing events to n8n</td></tr>
+          </tbody>
+        </table>
+        <p class="mt-3 text-base leading-7">Prices checked against current comparison pages on 23 December 2026; treat them as starting points, not quotes. The pattern to notice is that scheduling is nearly free now, so paying for a tool only makes sense for the inbox, the reporting, or the connections to the rest of your business. In Bangladesh, where so much commerce runs through Facebook Pages, that last job is usually the one that matters: a comment or message is often the start of an order, not just engagement.</p>
+      </div>
+
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">Why I built PagePilot instead of reselling a scheduler</h2>
+        <p class="mt-3 text-base leading-7">PagePilot exists because of a gap I kept hitting in client work and in my own teaching at Fridaysoft. A shop owner does not wake up wanting a prettier scheduling calendar. They want the Page connected to how the business actually runs: content going out on time without someone remembering, a clear view of what is working, and Page activity flowing into the same automation stack that handles their other work. That is why PagePilot is built around three things only: <strong>scheduling, analytics, and workflow triggers</strong>. I would rather claim three real features than list twenty roadmap items as if they shipped, so that is the whole feature list in this post.</p>
+        <p class="mt-3 text-base leading-7">The workflow trigger piece is the differentiator. When something happens on the Page, PagePilot can hand that event to an n8n workflow, where it can be logged, routed, enriched, or turned into a task for a human. That is the same automation layer I teach and build for clients, which is why this post sits next to my guide to <a class="font-bold text-nvidia-green underline" href="n8n-automation-bangladesh.html">n8n automation in Bangladesh</a> and my notes on <a class="font-bold text-nvidia-green underline" href="n8n-ai-agents.html">building AI agents in n8n that ask before they act</a>. Automation that touches customers should propose, and a human should approve anything sensitive. That rule shaped PagePilot's design from the start.</p>
+      </div>
+
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">The stack: Django, PostgreSQL, Redis and n8n</h2>
+        <p class="mt-3 text-base leading-7">PagePilot runs on the same backend stack I use for client work: <strong>Django and Django REST Framework</strong> for the application and API, <strong>PostgreSQL</strong> for the data that must not be lost, <strong>Redis</strong> for queues and caching, and <strong>n8n</strong> for workflow automation. Each piece has a boring, specific job. Scheduling is a queueing problem: posts must go out at the right time even if a worker restarts, and a failed publish must be visible and retryable, not silently dropped. Analytics is a data problem: Page metrics arrive over time and need to be stored and aggregated so trends are visible, not just today's number. Workflow triggers are an integration problem: events need to leave PagePilot reliably and land in n8n with enough context to act on.</p>
+        <p class="mt-3 text-base leading-7">Django is a good fit for this shape of product, which is the same argument I make in my <a class="font-bold text-nvidia-green underline" href="../services/saas-development.html">SaaS development service</a>: authentication, permissions, an admin, and a mature ORM come built in, so the engineering time goes into the product logic instead of plumbing. Redis-backed background jobs handle the time-sensitive work so web requests stay fast. And keeping n8n as the workflow layer means a new automation is usually a workflow change, not a code deploy. If you are weighing frameworks for a product like this, my <a class="font-bold text-nvidia-green underline" href="django-vs-fastapi-2026.html">Django vs FastAPI comparison</a> covers where each one wins.</p>
+      </div>
+
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">The Meta rules that shape every Page automation</h2>
+        <p class="mt-3 text-base leading-7">This is the part the tool lists skip, and it is the part that gets Pages restricted. Meta supports automation through its official platform, for <strong>Pages only</strong>. Personal profiles, including professional mode, and Groups have no supported automation path, so any product promising profile or Group automation is running a browser script logged in as you. That is the risky kind, and I will not build it.</p>
+        <p class="mt-3 text-base leading-7">On the official platform, four rules bind every design. First, <strong>your Page can never message someone first</strong>: the person has to message the Page, comment, tap a button, or open an m.me link. Second, after they do, free-form replies live inside a <strong>24-hour standard messaging window</strong>; promotional automation outside it is not allowed. Third, a comment earns <strong>exactly one private reply, within 7 days</strong>, and the conversation only continues if the person replies. Fourth, there are documented per-Page rate limits, so blasting is throttled by design. The HUMAN_AGENT tag exists for a real person replying manually within 7 days, and using it for automated follow-ups is explicitly disallowed. Every tool sending for a Page also has to be a Meta-reviewed app holding the right Page permissions, so ask any vendor which permissions they hold before you connect your Page.</p>
+        <p class="mt-3 text-base leading-7">Designing inside those rules is not a limitation to apologise for. It forces the honest architecture: respond fast and helpfully when someone reaches out, make the handover to a human obvious, and never pretend a bot is a person. When a conversation needs a human, Meta's conversation routing lets control pass between apps and the Page inbox, so the customer is not stuck talking to software that cannot help them.</p>
+      </div>
+
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">Buy, build, or hire: how I advise Page owners</h2>
+        <p class="mt-3 text-base leading-7">My honest advice, including when it costs me a sale: start free. Use Meta Business Suite for scheduling and basic inbox replies, and only pay when you can name the job the free tool cannot do. If that job is Messenger flows, a tool like ManyChat is cheaper than building. If the job is connecting your Page to orders, stock, a CRM, or AI steps with human approval, that is backend work, and it is what my <a class="font-bold text-nvidia-green underline" href="../services/ai-automation-engineer.html">AI automation engineering service</a> and PagePilot are for. The red flag to walk away from is any vendor who will not explain which Meta permissions they use, or who offers to automate your personal profile or Groups. That is not a feature. That is your account at risk.</p>
+        <p class="mt-3 text-base leading-7">If you are a developer reading this as a build guide, the order of work matters: get the Page connection and permissions right first, make scheduling reliable before making it pretty, store analytics from day one because history cannot be backfilled, and treat every customer-facing automation as propose-and-approve until it has earned trust. That sequence is most of what PagePilot taught me, and it is the same sequence I teach my Fridaysoft students before they touch a client's Page.</p>
+      </div>
+
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">Frequently asked questions</h2>
+        <p class="mt-3 text-base leading-7"><strong>What is Facebook Page automation?</strong> Software connected to your Page through Meta's official APIs that schedules posts, collects analytics, and triggers workflows. Pages only; profiles and Groups have no supported path.</p>
+        <p class="mt-3 text-base leading-7"><strong>What does PagePilot do?</strong> Scheduling, analytics, and workflow triggers into n8n, built on Django, PostgreSQL, Redis and n8n by Joy Sutradhar in Bangladesh.</p>
+        <p class="mt-3 text-base leading-7"><strong>Can a Page message people automatically?</strong> Only after they reach out, inside the 24-hour window, plus one private reply per comment within 7 days. A Page can never message first.</p>
+        <p class="mt-3 text-base leading-7"><strong>Buy or build?</strong> Buy first: Business Suite is free, schedulers start around $5 a channel, Messenger tools around $17 a month. Build when the Page must connect to your own backend.</p>
+        <p class="mt-3 text-base leading-7"><strong>Who wrote this?</strong> I am Joy Sutradhar, a Django backend engineer in Bangladesh, Software Engineer and Mentor at Fridaysoft, and founder of PagePilot. More <a class="font-bold text-nvidia-green underline" href="../about.html">about me</a>, or start from my <a class="font-bold text-nvidia-green underline" href="../index.html">homepage</a>.</p>
+      </div>
+    </section>
+
+    <section class="mt-10 border border-nvidia-hairline bg-nvidia-soft p-6">
+      <h2 class="text-2xl font-bold text-nvidia-black">Related topics</h2>
+      <div class="mt-4 flex flex-wrap gap-3">
+        <a href="n8n-automation-bangladesh.html" class="border border-nvidia-hairline bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.18em] text-nvidia-black">n8n automation in Bangladesh</a>
+        <a href="n8n-ai-agents.html" class="border border-nvidia-hairline bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.18em] text-nvidia-black">AI agents in n8n that ask before they act</a>
+        <a href="django-vs-fastapi-2026.html" class="border border-nvidia-hairline bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.18em] text-nvidia-black">Django vs FastAPI in 2026</a>
+      </div>
+      <p class="mt-4 text-sm leading-7">Sources checked 23 December 2026: <a class="font-bold text-nvidia-green underline" href="http://pocketsquare.io/blog/best-facebook-automation-tools/">Pocketsquare's 2026 Facebook automation tool comparison</a> (ManyChat from $17 a month, Buffer $5 per channel, Meta Business Suite free scheduling 20 minutes to 29 days ahead), <a class="font-bold text-nvidia-green underline" href="https://www.reachlee.co/guides/facebook-automation-rules/">Reachlee's Facebook Page automation rules guide</a> (24-hour window, one private reply per comment within 7 days, Pages only), and <a class="font-bold text-nvidia-green underline" href="https://www.tascalab.com/facebook-messenger-bot-customer-service">TascaLab's Messenger bot rules and setup guide</a> (handover, HUMAN_AGENT limits). PagePilot feature claims in this post are limited to scheduling, analytics and workflow triggers, as listed on my homepage.</p>
+    </section>
+
+    <div class="mt-10 flex flex-wrap gap-3">
+      <a href="index.html" class="inline-flex items-center border border-nvidia-green bg-nvidia-green px-4 py-3 text-sm font-bold uppercase tracking-[0.2em] text-black">Back to blog</a>
+      <a href="../index.html#contact" class="inline-flex items-center border border-nvidia-hairline px-4 py-3 text-sm font-bold uppercase tracking-[0.2em] text-nvidia-black">Contact Joy</a>
+    </div>
+  </article>
+  <footer class="border-t border-nvidia-hairline bg-white">
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-nvidia-mute sm:px-6 lg:px-8">
+      <p>© 2026 Joy Sutradhar. All rights reserved.</p>
+      <nav aria-label="Footer" class="flex flex-wrap gap-4 font-semibold text-nvidia-black">
+        <a href="/" class="transition-colors hover:text-nvidia-green">Home</a>
+        <a href="/about.html" class="transition-colors hover:text-nvidia-green">About</a>
+        <a href="/services/" class="transition-colors hover:text-nvidia-green">Services</a>
+        <a href="/blog/" class="transition-colors hover:text-nvidia-green">Blog</a>
+        <a href="/resume.html" class="transition-colors hover:text-nvidia-green">Résumé</a>
+        <a href="/#contact" class="transition-colors hover:text-nvidia-green">Contact</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
