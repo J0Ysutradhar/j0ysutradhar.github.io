@@ -3,22 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="A practical guide to what makes a Django developer effective, based on Joy Sutradhar's backend workflow." />
-  <meta name="robots" content="index,follow" />
+  <meta name="description" content="What makes a Django developer effective in production: data models, DRF APIs, PostgreSQL, Redis, testing and communication, from Joy Sutradhar in Bangladesh." />
+  <meta name="keywords" content="Django developer, Django developer Bangladesh, Python Django backend engineer, Django REST Framework, PostgreSQL Redis" />
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
   <link rel="canonical" href="https://joysutradhar.pro.bd/blog/django-developer.html" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Joy Sutradhar Portfolio" />
-  <meta property="og:title" content="Django Developer | Joy Sutradhar" />
-  <meta property="og:description" content="A practical guide to what makes a Django developer effective, based on Joy Sutradhar's backend workflow." />
+  <meta property="og:title" content="What Makes a Django Developer Effective in Production | Joy Sutradhar" />
+  <meta property="og:description" content="Models first, APIs with real permissions, boring reliability, and communication. How I judge Django work, including my own, building PagePilot and client systems in Bangladesh." />
   <meta property="og:url" content="https://joysutradhar.pro.bd/blog/django-developer.html" />
   <meta property="og:image" content="https://joysutradhar.pro.bd/og-image.svg" />
   <meta property="og:image:alt" content="Joy Sutradhar portfolio preview with backend engineer and Django developer branding" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Django Developer | Joy Sutradhar" />
-  <meta name="twitter:description" content="A practical guide to what makes a Django developer effective, based on Joy Sutradhar's backend workflow." />
+  <meta name="twitter:title" content="What Makes a Django Developer Effective in Production | Joy Sutradhar" />
+  <meta name="twitter:description" content="Data models, DRF APIs, PostgreSQL, Redis, tests and tradeoffs, from a Django backend engineer and mentor in Dhaka, Bangladesh." />
   <meta name="twitter:image" content="https://joysutradhar.pro.bd/og-image.svg" />
   <meta name="twitter:image:alt" content="Joy Sutradhar portfolio preview with backend engineer and Django developer branding" />
-  <title>Django Developer | Joy Sutradhar</title>
+  <title>What Makes a Django Developer Effective in Production | Joy Sutradhar</title>
   <link rel="stylesheet" href="../assets/css/tailwind.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -53,14 +54,27 @@
         },
         {
           "@type": "BlogPosting",
-          "headline": "What makes a Django developer effective",
-          "description": "A practical guide to what makes a Django developer effective, based on Joy Sutradhar's backend workflow.",
+          "headline": "What Makes a Django Developer Effective in Production",
+          "description": "What makes a Django developer effective in production: data models, Django REST Framework APIs, PostgreSQL, Redis, testing, security habits and communication, from Joy Sutradhar in Bangladesh.",
           "author": {"@id": "https://joysutradhar.pro.bd/#person"},
           "publisher": {"@id": "https://joysutradhar.pro.bd/#person"},
           "datePublished": "2026-07-20T00:00:00+06:00",
-          "dateModified": "2026-07-20T00:00:00+06:00",
+          "dateModified": "2026-12-24T10:16:00+06:00",
+          "image": "https://joysutradhar.pro.bd/joy.webp",
+          "keywords": "Django developer, Django developer Bangladesh, Django REST Framework, PostgreSQL, Redis",
+          "articleSection": "Backend engineering",
+          "about": {"@id": "https://joysutradhar.pro.bd/#person"},
           "mainEntityOfPage": "https://joysutradhar.pro.bd/blog/django-developer.html",
           "inLanguage": "en"
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {"@type": "Question", "name": "What does a Django developer do?", "acceptedAnswer": {"@type": "Answer", "text": "A Django developer builds the backend of web products with Python and Django: data models, APIs usually with Django REST Framework, authentication and permissions, background jobs, integrations, and the deployment and maintenance that keep it running. In Joy Sutradhar's stack that usually means PostgreSQL for data and Redis for queues and caching."}},
+            {"@type": "Question", "name": "What makes a Django developer effective?", "acceptedAnswer": {"@type": "Answer", "text": "Judgment more than framework trivia: clear data models, APIs with real validation and permissions, tests around money and permissions, security updates applied promptly, and the ability to explain tradeoffs to non developers. Boring reliability beats clever code."}},
+            {"@type": "Question", "name": "Is Django still a good choice in 2026?", "acceptedAnswer": {"@type": "Answer", "text": "For products that need authentication, an admin, a relational database and a mature API layer, yes. Django gives those built in, so engineering time goes into product logic. Thin async or AI only services can suit FastAPI better, which is why the choice should follow the product shape."}},
+            {"@type": "Question", "name": "Who is Joy Sutradhar?", "acceptedAnswer": {"@type": "Answer", "text": "Joy Sutradhar is a Python and Django backend engineer in Dhaka, Bangladesh, a Software Engineer and Course Coordinator and Mentor at Fridaysoft, and founder and lead developer of PagePilot, a Facebook Page automation SaaS built on Django, PostgreSQL, Redis and n8n."}}
+          ]
         }
       ]
     }
@@ -90,9 +104,14 @@
       <span class="font-semibold uppercase tracking-[0.2em] text-nvidia-mute">Django Developer</span>
     </nav>
     <p class="text-[11px] font-bold uppercase tracking-[0.3em] text-nvidia-green">Django developer</p>
-    <h1 class="mt-3 text-4xl font-extrabold tracking-tight text-nvidia-black sm:text-5xl">What makes a Django developer effective</h1>
-    <p class="mt-3 text-xs font-bold uppercase tracking-[0.2em] text-nvidia-mute">Published 20 Jul 2026</p>
-    <p class="mt-4 text-base leading-7">A good Django developer is not just someone who knows the framework. The stronger signal is how they structure projects, manage data, write APIs, and keep systems maintainable over time.</p>
+    <h1 class="mt-3 text-4xl font-extrabold tracking-tight text-nvidia-black sm:text-5xl">What Makes a Django Developer Effective in Production</h1>
+    <p class="mt-3 text-xs font-bold uppercase tracking-[0.2em] text-nvidia-mute">Updated 24 Dec 2026 · Originally published 20 Jul 2026 · By Joy Sutradhar</p>
+    <p class="mt-4 text-base leading-7">A good <strong>Django developer</strong> is not just someone who knows the framework. The stronger signal is how they structure projects, manage data, write APIs, and keep systems maintainable over time. I am Joy Sutradhar, a Python and Django backend engineer in Dhaka, Bangladesh, Software Engineer and Course Coordinator &amp; Mentor at Fridaysoft, and founder of PagePilot, a SaaS built on Django, PostgreSQL, Redis and n8n. This page is how I judge Django work, including my own, after building client systems, teaching beginners, and keeping a product alive in production. If you are here to hire rather than to learn, my guides to <a class="font-bold text-nvidia-green underline" href="hire-django-developer-bangladesh.html">hiring a Django developer in Bangladesh</a> and <a class="font-bold text-nvidia-green underline" href="django-developer-cost-bangladesh.html">what a Django developer costs in Bangladesh</a> cover rates and vetting. This one covers the craft.</p>
+
+    <section class="mt-10 border border-nvidia-hairline bg-nvidia-soft p-6">
+      <h2 class="text-xl font-bold text-nvidia-black">The short answer</h2>
+      <p class="mt-3 text-base leading-7">An effective Django developer treats the <strong>data model as the product</strong>, builds APIs with real validation and permissions, tests the paths that touch money and access, applies security updates without drama, and can explain every tradeoff in plain language. Framework knowledge is the entry ticket. Judgment about what will still make sense in a year is the job.</p>
+    </section>
 
     <section class="mt-10 space-y-6">
       <div>
@@ -110,6 +129,32 @@
         <h2 class="text-2xl font-bold text-nvidia-black">Good backend work is also communication</h2>
         <p class="mt-3 text-base leading-7">A Django developer should be able to explain tradeoffs, document decisions, and help the product team understand what is happening under the hood. That is part of the job, not an extra.</p>
       </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">Proof beats claims: what production Django looks like</h2>
+        <p class="mt-3 text-base leading-7">PagePilot is my reference point because I own its failures. Scheduling posts is a queueing problem: jobs must fire on time, survive worker restarts, and fail visibly instead of silently. Analytics is a data problem: metrics arrive over time and history cannot be backfilled, so storage decisions on day one decide what questions you can answer in month six. Workflow triggers are an integration problem: events must leave the system reliably, with enough context, exactly once as far as the receiver can tell. None of that is exotic. All of it is where Django projects succeed or rot. Django earns its place here because authentication, permissions, an admin and a mature ORM come built in, so my time goes into those product problems instead of plumbing. That is the same reasoning behind my <a class="font-bold text-nvidia-green underline" href="../services/django-app-development.html">Django app development service</a> and <a class="font-bold text-nvidia-green underline" href="../services/saas-development.html">SaaS development service</a>.</p>
+        <p class="mt-3 text-base leading-7">Teaching at Fridaysoft sharpened the same lesson from the other side. Beginners think a Django developer writes views. Working developers know the views are the easy part. The work is deciding what a record means, who may see it, what happens when two requests arrive at once, and how you will know when something breaks at 2 a.m. I make my students answer those questions before they write the endpoint, because production will ask them anyway.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">Security and upgrades are part of the job, not a phase</h2>
+        <p class="mt-3 text-base leading-7">December 2026 was a reminder that backend work includes keeping the floor solid: Django and Python security releases landed, and teams that had a routine applied them in days while teams without one scrambled. An effective Django developer tracks supported versions, knows which series their project is on, and treats an upgrade as scheduled maintenance rather than an emergency. I wrote up that month in my <a class="font-bold text-nvidia-green underline" href="django-security-update-december-2026.html">Django security update guide</a>, and the framework choice question in my <a class="font-bold text-nvidia-green underline" href="django-vs-fastapi-2026.html">Django vs FastAPI comparison</a>. The pattern matters more than any single release: pinned dependencies, a staging environment that resembles production, and backups you have actually restored at least once.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">A checklist I use before calling Django work done</h2>
+        <p class="mt-3 text-base leading-7">Models named for the business, with rules enforced close to the data. Permissions tested as the roles real users have, not as the admin. Duplicate and retry behaviour decided for every endpoint that creates or charges something. Background jobs idempotent, with failures visible somewhere a human looks. Errors that tell the frontend what to do next. Logs that answer what happened without exposing secrets. And a README or handover note that lets the next developer run the project without archaeology. If a developer shows you this list unprompted, in whatever words, you are probably talking to the right person. My <a class="font-bold text-nvidia-green underline" href="../about.html">About page</a> and <a class="font-bold text-nvidia-green underline" href="../index.html">homepage</a> have the fuller picture of how I work.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">How I structure a Django project so it stays changeable</h2>
+        <p class="mt-3 text-base leading-7">Clear app boundaries are the cheapest insurance in Django. Each app owns one part of the business, with models that describe that part and services or selectors that hold the rules, so a view stays thin and a rule lives in exactly one place. Settings split by environment, secrets come from the environment and never from the repository, and migrations are reviewed like code because they are code, with production data attached. Background work goes to Redis backed queues with retries that are safe to repeat. Caching is added where measurement shows a hot path, not sprinkled everywhere on day one, because a wrong cache is a bug that looks like speed.</p>
+        <p class="mt-3 text-base leading-7">The admin deserves the same respect. For many Bangladeshi businesses the Django admin is the operations console: orders, students, payments, support queues. An effective developer shapes it for the staff who live in it, with search, filters, sensible list views and permissions that match real roles, instead of leaving the default screens and calling it done. That single habit separates a demo project from a system a business can run on. It is also why clients often feel Django work is faster than it is: so much operational surface arrives built in, if the developer bothers to configure it well.</p>
+        <p class="mt-3 text-base leading-7">Finally, tests where they pay. I do not chase coverage percentages. I test permissions, money paths, state transitions and the integrations that fail in interesting ways, because those are the bugs that cost trust. A small suite that runs on every change beats a large suite nobody trusts. The same goes for documentation: a short note on how to run, deploy and restore the project, kept with the code, is worth more than a wiki nobody updates.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">Frequently asked questions</h2>
+        <p class="mt-3 text-base leading-7"><strong>What does a Django developer do?</strong> Builds the backend: models, APIs with Django REST Framework, authentication and permissions, background jobs, integrations, deployment and maintenance, usually on PostgreSQL with Redis for queues and caching.</p>
+        <p class="mt-3 text-base leading-7"><strong>What makes one effective?</strong> Judgment: clear models, real validation and permissions, tests around money and access, prompt security updates, and plain language tradeoffs. Boring reliability beats clever code.</p>
+        <p class="mt-3 text-base leading-7"><strong>Is Django still a good choice in 2026?</strong> For products needing auth, an admin, relational data and a mature API layer, yes. Thin async or AI only services can suit FastAPI better. Let the product shape decide.</p>
+        <p class="mt-3 text-base leading-7"><strong>Who wrote this?</strong> Joy Sutradhar, a Django backend engineer in Bangladesh, Software Engineer and Mentor at Fridaysoft, and founder of PagePilot.</p>
+      </div>
     </section>
 
     <section class="mt-10 border border-nvidia-hairline bg-nvidia-soft p-6">
@@ -117,6 +162,9 @@
       <div class="mt-4 flex flex-wrap gap-3">
         <a href="backend-engineer-in-dhaka.html" class="border border-nvidia-hairline bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.18em] text-nvidia-black">Backend engineer in Dhaka</a>
         <a href="automation-builder.html" class="border border-nvidia-hairline bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.18em] text-nvidia-black">Automation builder</a>
+        <a href="hire-django-developer-bangladesh.html" class="border border-nvidia-hairline bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.18em] text-nvidia-black">Hire a Django developer in Bangladesh</a>
+        <a href="django-developer-cost-bangladesh.html" class="border border-nvidia-hairline bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.18em] text-nvidia-black">Django developer cost in Bangladesh</a>
+        <a href="django-vs-fastapi-2026.html" class="border border-nvidia-hairline bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.18em] text-nvidia-black">Django vs FastAPI in 2026</a>
       </div>
     </section>
 
