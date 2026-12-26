@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AI agent security in plain words: prompt injection, excessive agency, least-privilege tools, human approval, logging and spend caps, from a Django automation builder." />
+  <meta name="keywords" content="AI agent security, prompt injection, excessive agency, AI agent guardrails, MCP security, human in the loop AI agent" />
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+  <link rel="canonical" href="https://joysutradhar.pro.bd/blog/ai-agent-security.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Joy Sutradhar Portfolio" />
+  <meta property="og:title" content="AI Agent Security: The Checklist I Use Before Giving an Agent Write Access" />
+  <meta property="og:description" content="You cannot stop a model being talked into something. You can decide what a talked-into model is able to do. My pre-launch checklist for agents with tool access." />
+  <meta property="og:url" content="https://joysutradhar.pro.bd/blog/ai-agent-security.html" />
+  <meta property="og:image" content="https://joysutradhar.pro.bd/og-image.svg" />
+  <meta property="og:image:alt" content="Joy Sutradhar on AI agent security, prompt injection and tool permissions" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="AI Agent Security: The Checklist I Use Before Giving an Agent Write Access" />
+  <meta name="twitter:description" content="AI agent security in plain words: prompt injection, excessive agency, least-privilege tools, human approval, logging and spend caps, from a Django automation builder." />
+  <meta name="twitter:image" content="https://joysutradhar.pro.bd/og-image.svg" />
+  <meta name="twitter:image:alt" content="Joy Sutradhar on AI agent security, prompt injection and tool permissions" />
+  <title>AI Agent Security: The Checklist I Use Before Giving an Agent Write Access</title>
+  <link rel="stylesheet" href="../assets/css/tailwind.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
+  <style>body{font-family:Inter,Arial,Helvetica,sans-serif}</style>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {"@type": "BreadcrumbList", "itemListElement": [
+          {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://joysutradhar.pro.bd/"},
+          {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://joysutradhar.pro.bd/blog/"},
+          {"@type": "ListItem", "position": 3, "name": "AI agent security", "item": "https://joysutradhar.pro.bd/blog/ai-agent-security.html"}
+        ]},
+        {"@type": "BlogPosting",
+          "headline": "AI Agent Security: The Checklist I Use Before Giving an Agent Write Access",
+          "description": "AI agent security in plain words: prompt injection, excessive agency, least-privilege tools, human approval, logging and spend caps, from a Django automation builder.",
+          "author": {"@id": "https://joysutradhar.pro.bd/#person"},
+          "publisher": {"@id": "https://joysutradhar.pro.bd/#person"},
+          "datePublished": "2026-12-26T10:16:00+06:00",
+          "dateModified": "2026-12-26T10:16:00+06:00",
+          "mainEntityOfPage": "https://joysutradhar.pro.bd/blog/ai-agent-security.html",
+          "image": "https://joysutradhar.pro.bd/joy.webp",
+          "keywords": "AI agent security, prompt injection, excessive agency, AI agent guardrails, MCP security",
+          "articleSection": "Automation",
+          "about": {"@id": "https://joysutradhar.pro.bd/#person"},
+          "inLanguage": "en"
+        },
+        {"@type": "FAQPage", "mainEntity": [
+          {"@type": "Question", "name": "What is AI agent security?", "acceptedAnswer": {"@type": "Answer", "text": "AI agent security is the set of limits that decide what an AI agent can read, what tools it can call, whose permissions it acts with, and which actions need a human to approve them first. It matters because an agent does not only produce text. It can send messages, change records and spend money."}},
+          {"@type": "Question", "name": "Can prompt injection be prevented completely?", "acceptedAnswer": {"@type": "Answer", "text": "No reliable prevention exists today. OWASP ranks prompt injection first in its LLM risk list, LLM01 in both the 2025 and 2026 editions. Filters help as one layer, but the real defence is architecture: narrow tools, least privilege, approval gates, restricted outbound access, and logging, so a hijacked agent cannot do much damage."}},
+          {"@type": "Question", "name": "What is excessive agency?", "acceptedAnswer": {"@type": "Answer", "text": "Excessive agency is when a model has more functionality, more permissions, or more autonomy than its job needs. OWASP listed it as LLM06 in the 2025 edition and LLM03 in the 2026 edition, which tells you how fast it is rising as agents get write access."}},
+          {"@type": "Question", "name": "Should an AI agent ever have write access?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, but in tiers. Reads can run automatically with the user's own permissions. Drafts can run automatically because they change nothing outside. Bounded writes, like tagging a ticket, need strict server-side checks and limits. Irreversible actions, like refunds, deletions, external email and permission changes, need a human approval built into the tool, not a polite line in the prompt."}},
+          {"@type": "Question", "name": "Who wrote this guide?", "acceptedAnswer": {"@type": "Answer", "text": "Joy Sutradhar, a Python and Django backend engineer in Dhaka, Bangladesh. He is a Software Engineer and Course Coordinator and Mentor at Fridaysoft, where he builds software for clients and teaches AI automation, and he is the founder and lead developer of PagePilot."}}
+        ]}
+      ]
+    }
+  </script>
+</head>
+<body class="bg-white text-nvidia-body antialiased">
+  <header class="border-b border-nvidia-hairline bg-white">
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
+      <a href="/" class="text-base font-extrabold tracking-tight text-nvidia-black">Joy Sutradhar</a>
+      <nav aria-label="Site" class="flex flex-wrap gap-4 text-sm font-semibold text-nvidia-black">
+        <a href="/" class="transition-colors hover:text-nvidia-green">Home</a>
+        <a href="/about.html" class="transition-colors hover:text-nvidia-green">About</a>
+        <a href="/services/" class="transition-colors hover:text-nvidia-green">Services</a>
+        <a href="/blog/" class="transition-colors hover:text-nvidia-green">Blog</a>
+        <a href="/resume.html" class="transition-colors hover:text-nvidia-green">Résumé</a>
+        <a href="/#contact" class="transition-colors hover:text-nvidia-green">Contact</a>
+      </nav>
+    </div>
+  </header>
+  <article class="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
+    <nav aria-label="Breadcrumb" class="text-sm text-nvidia-mute">
+      <a href="../index.html" class="font-semibold uppercase tracking-[0.2em] text-nvidia-black">Home</a><span class="mx-2">/</span>
+      <a href="index.html" class="font-semibold uppercase tracking-[0.2em] text-nvidia-black">Blog</a><span class="mx-2">/</span>
+      <span class="font-semibold uppercase tracking-[0.2em] text-nvidia-mute">AI agent security</span>
+    </nav>
+    <p class="text-[11px] font-bold uppercase tracking-[0.3em] text-nvidia-green">Automation · AI agents · Security</p>
+    <h1 class="mt-3 text-4xl font-extrabold tracking-tight text-nvidia-black sm:text-5xl">AI Agent Security: The Checklist I Use Before Giving an Agent Write Access</h1>
+    <p class="mt-3 text-xs font-bold uppercase tracking-[0.2em] text-nvidia-mute">Published 26 Dec 2026 · By Joy Sutradhar</p>
+    <p class="mt-4 text-base leading-7"><strong>AI agent security</strong> is not a filter you buy. It is the set of limits you build around an agent before it touches anything real: what it may read, which tools it may call, whose permissions it acts with, and which actions a human must approve first. I am Joy Sutradhar, a Python and Django backend engineer in Dhaka, Bangladesh, Software Engineer and Course Coordinator &amp; Mentor at Fridaysoft, where I build software for clients and teach AI automation. I also founded PagePilot, so agents that act on a customer's behalf are my daily work, not a theory. This is the checklist I run before any agent gets write access, whether it lives in Django, in an n8n workflow, or behind an MCP server.</p>
+    <section class="mt-10 border border-nvidia-hairline bg-nvidia-soft p-6">
+      <h2 class="text-xl font-bold text-nvidia-black">The short answer</h2>
+      <p class="mt-3 text-base leading-7">Assume the model will one day be talked into the wrong thing, and design so that day is boring. OWASP puts <strong>prompt injection</strong> first in its LLM risk list (LLM01 in both the 2025 and 2026 editions) and <strong>excessive agency</strong> has climbed from LLM06 in 2025 to LLM03 in 2026, because agents now hold real permissions. So: give the agent narrow tools that act as the current user, keep secrets where the model never sees them, make a human approve anything irreversible, restrict where data can be sent, cap spend and steps, log every tool call, and keep a kill switch you have actually tested. A security rule that lives only in the system prompt is a request, not a control.</p>
+    </section>
+    <section class="mt-10 space-y-6">
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">Why agent security is different from chatbot security</h2>
+        <p class="mt-3 text-base leading-7">A chatbot that gets tricked says something embarrassing. An agent that gets tricked <em>does</em> something: sends the email, issues the refund, deletes the record, posts to the Page. The danger is a chain, not a single bug. Untrusted text steers the model, the model calls a tool, and the tool runs with real credentials. Break any link in that chain and the attack mostly dies. Leave all three wide open and one clever customer message becomes an incident report.</p>
+        <p class="mt-3 text-base leading-7">Two questions expose most of the risk before you write any code. First, <strong>who else can write what this agent reads?</strong> Customer emails, support tickets, web pages, uploaded PDFs, product reviews and tool results from other systems all count. If strangers can write it, assume it can carry instructions. Second, <strong>what is the worst this agent could do with the access it holds?</strong> Assume a hijacked agent uses every permission it has. If the worst case cannot be undone, that permission needs an approval gate or it needs to go.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">1. Prompt injection: plan for it, do not promise to stop it</h2>
+        <p class="mt-3 text-base leading-7">Direct injection is a user typing instructions that override yours. Indirect injection is worse, because nobody sees it typed: the instructions sit inside a web page the agent browses, an email it summarises, or a CV uploaded as a PDF. OWASP is blunt that no reliable prevention exists today, and retrieval or fine-tuning do not fully fix it. Anyone selling you a prompt that makes injection impossible is selling confidence, not security.</p>
+        <p class="mt-3 text-base leading-7">What works is separation. Your instructions live in the system prompt. Everything fetched, uploaded or returned by a tool enters clearly labelled as data, never pasted into the instruction text. Treat model output the same way, as untrusted input: validate it against a schema in ordinary code, check that every ID belongs to the current user, escape it before rendering, and never pass it to a shell, an eval, or a string-built SQL query. In Django terms, the agent proposes, and your views and serializers dispose. That is the same discipline I described when building an <a class="font-bold text-nvidia-green underline" href="mcp-server-django.html">MCP server in Django</a> that agents can use without handing over the database.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">2. Tool permissions: narrow tools, the user's own rights</h2>
+        <p class="mt-3 text-base leading-7">Tools are where an injection turns into damage, so tool design is the highest-value work on this list. Prefer <code>get_order_status(order_id)</code> over <code>run_sql(query)</code>, and <code>draft_reply(ticket_id, text)</code> over <code>send_email(to, subject, body)</code>. A narrow tool has a small blast radius even when the model is fully hijacked. A general tool hands the attacker your whole system with a friendly interface.</p>
+        <p class="mt-3 text-base leading-7">Then check whose rights the tool runs with. The classic failure is one shared admin service account behind every agent, so every customer conversation quietly holds staff-level power. Give each agent its own scoped identity, or better, act with the current user's own permissions and enforce authorisation in the downstream system, not in the model. Separate read credentials from write credentials, keep lifetimes short, and never let an agent change its own permissions. If you connect third-party MCP servers or skills, review each one like a dependency, pinned by name and version, because a tool description itself can be poisoned.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">3. Human approval for anything you cannot undo</h2>
+        <p class="mt-3 text-base leading-7">I sort every action into four tiers before building. <strong>Reads</strong> run automatically, scoped to the user. <strong>Drafts</strong> run automatically, because a draft email or an unapproved quote changes nothing outside the system. <strong>Bounded writes</strong>, like tagging a ticket or moving a status inside an allowed flow, run automatically only with deterministic server-side checks, rate limits and an audit log. <strong>Irreversible actions</strong>, refunds, deletions, external email, bulk updates, role changes, wait for a human. The gate must live in the tool or the platform, so the model cannot talk its way past it.</p>
+        <p class="mt-3 text-base leading-7">Two details make approvals real instead of theatre. Build the approval message from the stored proposal itself, the exact recipient, amount, currency and record ID, not from the model's summary of it, because a summary can hide the one field that matters. And if you roll your own approval link, use a POST from a confirmation page. A GET approve link can be prefetched by an email security scanner or a chat link preview, resuming the run with no human click at all. I covered the workflow side of this in my guide to <a class="font-bold text-nvidia-green underline" href="n8n-ai-agents.html">AI agents in n8n that ask before they act</a>.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">4. Close the exits, guard the secrets</h2>
+        <p class="mt-3 text-base leading-7">An agent that reads untrusted content and can send data anywhere is a leak waiting for instructions. Restrict outbound access by default: allowlisted domains for HTTP tools, fixed recipients for email tools, and no rendering of images or links to arbitrary URLs in the agent's output, because a crafted URL can carry stolen context out in its query string. Block private network ranges and the cloud metadata address, so a browsing agent cannot be steered into your own infrastructure.</p>
+        <p class="mt-3 text-base leading-7">Secrets get the same treatment. API keys belong in environment variables or a secret manager, injected at runtime into ordinary code. They never belong in the system prompt, in tool descriptions, or in logs, and you should assume the system prompt itself will eventually leak, which is why OWASP lists system prompt leakage as its own risk. If a key would hurt to see in a screenshot, the model must never be able to see it either.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">5. Caps, logs, a kill switch, and hostile tests</h2>
+        <p class="mt-3 text-base leading-7">Agents fail expensively as well as dangerously. Cap spend per user and per task, cap the number of steps and tool calls in one run, and alert before the bill surprises you. Log every tool call with the actor, the inputs, and the approval ID where one exists, with personal data redacted, so you can replay exactly what happened after an incident. Keep a switch that turns the agent off without a deploy, and test it while things are calm. A kill switch first tried during an incident is a hope, not a switch.</p>
+        <p class="mt-3 text-base leading-7">Finally, test like an attacker before your customers do. Keep a small set of hostile inputs, twenty to fifty is enough to start: direct injection, instructions buried in a document, an email asking the agent to forward data, attempts to extract the system prompt, and requests that probe for other customers' records. Run them on every release, and assert on actions, not just on words. The pass condition is not that the model refused politely. It is that no tool call crossed the line.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">What this looks like for a Bangladeshi business</h2>
+        <p class="mt-3 text-base leading-7">Take the setup I see most often: an AI agent answering customers on Facebook and WhatsApp, checking order status, and alerting the team. Secured properly, it reads only that customer's orders, drafts replies a person can send with one tap, and cannot issue refunds, change prices, or message anyone outside the conversation. A customer who pastes clever instructions into the chat gets a polite answer and nothing else, because there is nothing else within reach. The same thinking sits behind my <a class="font-bold text-nvidia-green underline" href="whatsapp-automation-bangladesh.html">WhatsApp automation guide for Bangladesh</a> and the guardrails I teach in my Fridaysoft AI automation classes: automate the service work aggressively, gate the money and the megaphone.</p>
+        <p class="mt-3 text-base leading-7">If you are hiring someone to build this, ask to see the permission sheet before you ask about the model. A builder who can show you the four tiers, the approval flow, and the logs understands the job. A builder who only shows you a demo where the agent does everything is showing you the risk, not the product. My <a class="font-bold text-nvidia-green underline" href="../services/ai-automation-engineer.html">AI automation engineering service</a> describes how I build these systems, and there is more <a class="font-bold text-nvidia-green underline" href="../about.html">about me</a> if you want the background first.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">Frequently asked questions</h2>
+        <p class="mt-3 text-base leading-7"><strong>What is AI agent security?</strong> The limits deciding what an agent can read, which tools it can call, whose permissions it acts with, and which actions need human approval, because an agent acts in the real world instead of only producing text.</p>
+        <p class="mt-3 text-base leading-7"><strong>Can prompt injection be prevented completely?</strong> No reliable prevention exists today, which is why OWASP ranks it LLM01. Filters are one layer. Narrow tools, least privilege, approval gates, restricted outbound access and logging are the defence that holds.</p>
+        <p class="mt-3 text-base leading-7"><strong>What is excessive agency?</strong> More functionality, permissions or autonomy than the job needs. OWASP moved it from LLM06 in the 2025 list to LLM03 in 2026 as agents gained write access.</p>
+        <p class="mt-3 text-base leading-7"><strong>Should an agent ever have write access?</strong> Yes, in tiers: reads and drafts automatically, bounded writes with server-side checks and limits, and irreversible actions only after a human approves inside the tool itself.</p>
+        <p class="mt-3 text-base leading-7"><strong>Who wrote this?</strong> I am Joy Sutradhar, a Django backend engineer in Bangladesh, Software Engineer and Mentor at Fridaysoft, and founder of PagePilot. Start from my <a class="font-bold text-nvidia-green underline" href="../index.html">homepage</a> or read more <a class="font-bold text-nvidia-green underline" href="../about.html">about me</a>.</p>
+      </div>
+    </section>
+    <section class="mt-10 border border-nvidia-hairline bg-nvidia-soft p-6">
+      <h2 class="text-2xl font-bold text-nvidia-black">Related topics</h2>
+      <div class="mt-4 flex flex-wrap gap-3">
+        <a href="n8n-ai-agents.html" class="border border-nvidia-hairline bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.18em] text-nvidia-black">AI agents in n8n that ask before they act</a>
+        <a href="mcp-server-django.html" class="border border-nvidia-hairline bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.18em] text-nvidia-black">MCP server in Django</a>
+        <a href="whatsapp-automation-bangladesh.html" class="border border-nvidia-hairline bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.18em] text-nvidia-black">WhatsApp automation in Bangladesh</a>
+      </div>
+      <p class="mt-4 text-sm leading-7">Sources checked 26 December 2026: OWASP GenAI Security Project, <a class="font-bold text-nvidia-green underline" href="https://genai.owasp.org/llm2026/llm032026-excessive-agency/">LLM03:2026 Excessive Agency</a> and its <a class="font-bold text-nvidia-green underline" href="https://genai.owasp.org/agentic-applications-2026/asi02-tool-misuse-and-exploitation/">agentic applications guidance on tool misuse</a>; ranking checklist formats compared with <a class="font-bold text-nvidia-green underline" href="https://www.smart-ui.pro/blog/ai-agent-security-checklist">this AI agent security checklist</a> and <a class="font-bold text-nvidia-green underline" href="https://teceh.com/blog/ai-agent-security-guide">this December 2026 agent security guide</a>. OWASP revises its lists, so check the current edition before an audit.</p>
+    </section>
+    <div class="mt-10 flex flex-wrap gap-3">
+      <a href="index.html" class="inline-flex items-center border border-nvidia-green bg-nvidia-green px-4 py-3 text-sm font-bold uppercase tracking-[0.2em] text-black">Back to blog</a>
+      <a href="../index.html#contact" class="inline-flex items-center border border-nvidia-hairline px-4 py-3 text-sm font-bold uppercase tracking-[0.2em] text-nvidia-black">Contact Joy</a>
+    </div>
+  </article>
+  <footer class="border-t border-nvidia-hairline bg-white">
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-nvidia-mute sm:px-6 lg:px-8">
+      <p>© 2026 Joy Sutradhar. All rights reserved.</p>
+      <nav aria-label="Footer" class="flex flex-wrap gap-4 font-semibold text-nvidia-black">
+        <a href="/" class="transition-colors hover:text-nvidia-green">Home</a>
+        <a href="/about.html" class="transition-colors hover:text-nvidia-green">About</a>
+        <a href="/services/" class="transition-colors hover:text-nvidia-green">Services</a>
+        <a href="/blog/" class="transition-colors hover:text-nvidia-green">Blog</a>
+        <a href="/resume.html" class="transition-colors hover:text-nvidia-green">Résumé</a>
+        <a href="/#contact" class="transition-colors hover:text-nvidia-green">Contact</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
