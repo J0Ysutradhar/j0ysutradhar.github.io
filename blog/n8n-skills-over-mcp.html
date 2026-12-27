@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="n8n Skills over MCP explained: Skills Hub, Skill Sync, workflows in skills (preview, 3.5.0+), and why a workflow runs with its own credentials whoever calls it." />
+  <meta name="keywords" content="n8n Skills over MCP, workflows in skills n8n, n8n Skills Hub, Skill Sync n8n, MCP skills extension, n8n agent skills" />
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+  <link rel="canonical" href="https://joysutradhar.pro.bd/blog/n8n-skills-over-mcp.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Joy Sutradhar Portfolio" />
+  <meta property="og:title" content="n8n Skills over MCP: Workflows in Skills, and the Credential Warning Nobody Reads" />
+  <meta property="og:description" content="Skills teach the playbook, workflows do the exact steps, MCP carries both. What n8n shipped in December 2026, and the credential-scope trap inside it." />
+  <meta property="og:url" content="https://joysutradhar.pro.bd/blog/n8n-skills-over-mcp.html" />
+  <meta property="og:image" content="https://joysutradhar.pro.bd/og-image.svg" />
+  <meta property="og:image:alt" content="Joy Sutradhar on n8n Skills over MCP and workflows in skills" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="n8n Skills over MCP: Workflows in Skills, and the Credential Warning Nobody Reads" />
+  <meta name="twitter:description" content="n8n Skills over MCP explained: Skills Hub, Skill Sync, workflows in skills (preview, 3.5.0+), and why a workflow runs with its own credentials whoever calls it." />
+  <meta name="twitter:image" content="https://joysutradhar.pro.bd/og-image.svg" />
+  <meta name="twitter:image:alt" content="Joy Sutradhar on n8n Skills over MCP and workflows in skills" />
+  <title>n8n Skills over MCP: Workflows in Skills, and the Credential Warning Nobody Reads</title>
+  <link rel="stylesheet" href="../assets/css/tailwind.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
+  <style>body{font-family:Inter,Arial,Helvetica,sans-serif}</style>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {"@type": "BreadcrumbList", "itemListElement": [
+          {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://joysutradhar.pro.bd/"},
+          {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://joysutradhar.pro.bd/blog/"},
+          {"@type": "ListItem", "position": 3, "name": "n8n Skills over MCP", "item": "https://joysutradhar.pro.bd/blog/n8n-skills-over-mcp.html"}
+        ]},
+        {"@type": "BlogPosting",
+          "headline": "n8n Skills over MCP: Workflows in Skills, and the Credential Warning Nobody Reads",
+          "description": "n8n Skills over MCP explained: Skills Hub, Skill Sync, workflows in skills (preview, 3.5.0+), and why a workflow runs with its own credentials whoever calls it.",
+          "author": {"@id": "https://joysutradhar.pro.bd/#person"},
+          "publisher": {"@id": "https://joysutradhar.pro.bd/#person"},
+          "datePublished": "2026-12-27T10:16:00+06:00",
+          "dateModified": "2026-12-27T10:16:00+06:00",
+          "mainEntityOfPage": "https://joysutradhar.pro.bd/blog/n8n-skills-over-mcp.html",
+          "image": "https://joysutradhar.pro.bd/joy.webp",
+          "keywords": "n8n Skills over MCP, workflows in skills, n8n Skills Hub, MCP skills extension",
+          "articleSection": "Automation",
+          "about": {"@id": "https://joysutradhar.pro.bd/#person"},
+          "inLanguage": "en"
+        },
+        {"@type": "FAQPage", "mainEntity": [
+          {"@type": "Question", "name": "What is n8n Skills over MCP?", "acceptedAnswer": {"@type": "Answer", "text": "It is n8n preview support for the MCP skills extension, announced 2 December 2026 for n8n 2.45.0 and later. Skills stored in n8n Skills Hub can be discovered and loaded by MCP clients that support the extension, and clients without native support can search and read them through n8n MCP tools. It is a preview, so n8n advises against relying on it in production yet."}},
+          {"@type": "Question", "name": "What are workflows in skills in n8n?", "acceptedAnswer": {"@type": "Answer", "text": "Workflows in skills, rolling out in preview from 15 December 2026 in n8n 3.5.0 and later, let a project skill reference a trusted workflow with an @ mention. When an agent loads the skill, that workflow becomes a callable tool, so the exact steps run the same way every time instead of being re-derived from instructions."}},
+          {"@type": "Question", "name": "Which credentials does a workflow in a skill use?", "acceptedAnswer": {"@type": "Answer", "text": "The credentials set on the workflow itself, no matter who or what calls it. n8n states this plainly in its 15 December 2026 post. That keeps secrets out of the skill and away from the model, but it also means anyone who can trigger the skill effectively borrows the workflow credential scope, so scope those credentials narrowly."}},
+          {"@type": "Question", "name": "Is n8n Skills over MCP ready for production?", "acceptedAnswer": {"@type": "Answer", "text": "Not yet, by n8n own wording. The skills extension for MCP is still in beta, workflows in skills is a gradual preview rollout, and it is not available on Enterprise yet. Test it on Cloud Starter or Pro, or self-hosted Community, Registered Community and Business, and keep production-critical paths on plain workflows with approval gates."}},
+          {"@type": "Question", "name": "Who wrote this guide?", "acceptedAnswer": {"@type": "Answer", "text": "Joy Sutradhar, a Python and Django backend engineer in Dhaka, Bangladesh. He is a Software Engineer and Course Coordinator and Mentor at Fridaysoft, where he builds software for clients and teaches AI automation, and he is the founder and lead developer of PagePilot."}}
+        ]}
+      ]
+    }
+  </script>
+</head>
+<body class="bg-white text-nvidia-body antialiased">
+  <header class="border-b border-nvidia-hairline bg-white">
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
+      <a href="/" class="text-base font-extrabold tracking-tight text-nvidia-black">Joy Sutradhar</a>
+      <nav aria-label="Site" class="flex flex-wrap gap-4 text-sm font-semibold text-nvidia-black">
+        <a href="/" class="transition-colors hover:text-nvidia-green">Home</a>
+        <a href="/about.html" class="transition-colors hover:text-nvidia-green">About</a>
+        <a href="/services/" class="transition-colors hover:text-nvidia-green">Services</a>
+        <a href="/blog/" class="transition-colors hover:text-nvidia-green">Blog</a>
+        <a href="/resume.html" class="transition-colors hover:text-nvidia-green">Résumé</a>
+        <a href="/#contact" class="transition-colors hover:text-nvidia-green">Contact</a>
+      </nav>
+    </div>
+  </header>
+  <article class="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
+    <nav aria-label="Breadcrumb" class="text-sm text-nvidia-mute">
+      <a href="../index.html" class="font-semibold uppercase tracking-[0.2em] text-nvidia-black">Home</a><span class="mx-2">/</span>
+      <a href="index.html" class="font-semibold uppercase tracking-[0.2em] text-nvidia-black">Blog</a><span class="mx-2">/</span>
+      <span class="font-semibold uppercase tracking-[0.2em] text-nvidia-mute">n8n Skills over MCP</span>
+    </nav>
+    <p class="text-[11px] font-bold uppercase tracking-[0.3em] text-nvidia-green">Automation · n8n · MCP</p>
+    <h1 class="mt-3 text-4xl font-extrabold tracking-tight text-nvidia-black sm:text-5xl">n8n Skills over MCP: Workflows in Skills, and the Credential Warning Nobody Reads</h1>
+    <p class="mt-3 text-xs font-bold uppercase tracking-[0.2em] text-nvidia-mute">Published 27 Dec 2026 · By Joy Sutradhar</p>
+    <p class="mt-4 text-base leading-7"><strong>n8n Skills over MCP</strong> is the December 2026 change that lets an MCP server ship its playbook next to its tools, and n8n has now added the piece I actually wanted: a skill can point at a trusted workflow, so the steps that must be exact stop depending on the model remembering a paragraph. I am Joy Sutradhar, a Python and Django backend engineer in Dhaka, Bangladesh, Software Engineer and Course Coordinator &amp; Mentor at Fridaysoft, where I build software for clients and teach AI automation. I build agents that act on real business data, including PagePilot, so my interest here is practical: what shipped, what is still preview, and where the credential trap is.</p>
+    <section class="mt-10 border border-nvidia-hairline bg-nvidia-soft p-6">
+      <h2 class="text-xl font-bold text-nvidia-black">The short answer</h2>
+      <p class="mt-3 text-base leading-7">A skill is instructions. MCP is access. Skills over MCP delivers the instructions from the server, on demand, instead of making every user install and update a local copy. n8n announced preview support on 2 December 2026 (version 2.45.0 and later) with a Skills Hub, then Skill Sync from GitHub, then on 15 December <strong>workflows in skills</strong> in n8n 3.5.0 and later: type <code>@</code> in a project skill, pick a workflow, and that workflow becomes a tool the agent can call. The warning that matters: <strong>the workflow runs with the credentials set on the workflow, no matter who or what calls it.</strong> That is good for keeping secrets away from the model, and dangerous if those credentials are broader than the skill deserves. Everything here is preview. Test it, do not put a production-critical path on it yet.</p>
+    </section>
+    <section class="mt-10 space-y-6">
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">Skills teach procedure, MCP grants access</h2>
+        <p class="mt-3 text-base leading-7">Most confusion in this area comes from treating skills and MCP as rivals. They answer different questions. An MCP server gives an agent the ability to do something live: query a database, read a ticket, call an API. A skill gives it the knowledge of how your team does a job: the order of checks, the gotchas, the approval rule, the format of the reply. One without the other fails in familiar ways. Tools without a playbook get called in the wrong order. A playbook without tools is a polite essay.</p>
+        <p class="mt-3 text-base leading-7">The cost argument is real too. A skill normally costs only its name and description in context until a task matches, then the body loads. An MCP server traditionally presents its full tool catalogue up front, which adds up fast across several servers. Skills over MCP, the extension identified as <code>io.modelcontextprotocol/skills</code> (SEP-2640), keeps the on-demand loading and removes the manual install: the server lists its skills, the client fetches the one it needs, and the guidance updates when the server updates. Anthropic switched it on in public beta in Claude and Claude Code on 24 November 2026, and n8n followed eight days later. Interest is not hype alone: one December analysis cited Google Trends (US, past 7 days, checked 4 December 2026) showing "skills over mcp" as a fast-rising related query for "MCP server". Treat that as a directional signal from one check, not a market size.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">What n8n shipped in December 2026, in order</h2>
+        <p class="mt-3 text-base leading-7"><strong>2 December, Skills over MCP preview and Skills Hub.</strong> Add a skill once in n8n, make it available to MCP clients, and any connected client that supports the beta extension can discover and load it. Clients without native support are not locked out: n8n MCP tools let them search and read skills, they just do not get automatic loading. That fallback matters, because client support is uneven and will stay uneven for a while.</p>
+        <p class="mt-3 text-base leading-7"><strong>7 December, Skill Sync.</strong> Documented from n8n 2.50.0, Skill Sync watches a connected GitHub branch, checks for changes hourly by default, and stages updates for a human to accept. This is the detail I like most. A skill is executable influence over an agent, even when it is only text. Reviewing its changes in Git, with a human accepting the update, is the same discipline we apply to code. Imported skills also start disabled for MCP clients and the Assistant, which is the correct default.</p>
+        <p class="mt-3 text-base leading-7"><strong>15 December, workflows in skills.</strong> Project-scoped skills can now reference workflows. When the agent loads the skill, each referenced workflow arrives as a callable tool, as if you had attached it to the agent yourself. n8n own example is the right one: the skill says "always look the order up before you reply", and the workflow does the lookup, so the agent cannot one day skip it and tell a customer a parcel is out for delivery while it sits in a warehouse. Instructions in the skill, exact steps in the workflow. That sentence is the whole design.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">How workflows in skills actually work</h2>
+        <p class="mt-3 text-base leading-7">While writing the skill, you type <code>@</code> and choose a workflow from the list. It drops in as a chip at the step it belongs to. The constraints are worth knowing before you design around it. It is for <strong>project skills only</strong>, because workflows belong to a project; a global skill must be moved to a team or personal project scope first. Skill, workflow and agent must live in the <strong>same project</strong> for now. And each surface calls the workflow differently: n8n agents need the workflow to start with a <strong>When Executed by Another Workflow</strong> trigger, in the same project, published before you publish the agent; the n8n Assistant uses its existing execute-workflow tool and accepts more trigger types; external MCP clients need native support for the beta skills extension and the workflow switched to <strong>Available in MCP</strong>.</p>
+        <p class="mt-3 text-base leading-7">Availability: n8n Cloud Starter and Pro, plus self-hosted Community, Registered Community and Business, but not Enterprise yet. It needs n8n 3.5.0 or later, it rolls out gradually so your instance may not show it today, and self-hosted users can enable it with the <code>152_workflows_in_skills</code> feature flag and a restart. n8n is explicit that this is preview, things may change or break, and you should not rely on it in production yet. Believe them. Preview here is not marketing modesty, the underlying MCP extension is still in beta.</p>
+        <p class="mt-3 text-base leading-7">Why bother, if it is preview? Because the pattern is right and worth learning on low-risk work now. A workflow gives the same result for the same input regardless of model mood, it saves the tokens the model would burn re-deriving steps, every run shows up in executions so you can see duration and failure point, and one workflow can be reused by several skills instead of copying script logic into each. If you already build <a class="font-bold text-nvidia-green underline" href="n8n-ai-agents.html">AI agents in n8n that ask before they act</a>, this is the natural next layer: the approval rule lives in the skill text, and the exact proposal-and-approve mechanics live in a workflow you trust.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">The credential warning: whoever calls it, the workflow identity wins</h2>
+        <p class="mt-3 text-base leading-7">Here is the sentence from n8n 15 December post that should be printed on the feature: the workflow runs with whatever credentials are set on the workflow, no matter who or what calls it. Read it both ways. The good side is real: secrets stay in n8n credential storage, nothing sensitive sits in the skill text, and the model never sees a token. The risky side is just as real: <strong>anyone or anything that can trigger the skill effectively borrows the workflow credential scope.</strong> If that workflow holds a broad admin API key because it was convenient during building, every agent, assistant session and MCP client that can load the skill now stands behind that key.</p>
+        <p class="mt-3 text-base leading-7">Two visibility limits sharpen the point. In n8n agents you can see the caller in the session trace, but from inside the workflow itself you currently cannot. So your audit trail depends on which surface called it. And change control now has two boundaries: an approved, reviewed skill version can call a shared workflow whose logic or credentials are managed separately. Reviewing the skill diff in Git does not review the workflow it points at. Treat the pair as one release unit.</p>
+        <p class="mt-3 text-base leading-7">My rules for this, same as the ones in my <a class="font-bold text-nvidia-green underline" href="ai-agent-security.html">AI agent security checklist</a>: give the workflow its own narrowly scoped credential, read-only wherever the job allows; split read workflows from write workflows so a lookup skill can never reach a mutation; put human approval inside the workflow for anything irreversible, built from the stored proposal, not a model summary; and log inputs and outputs in the workflow, because the execution record is your evidence. If a skill would be embarrassing to hand to a new junior employee with the workflow keys attached, it is not ready to hand to an agent either.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">Where this fits next to a Django MCP server</h2>
+        <p class="mt-3 text-base leading-7">I build MCP servers in Django when the tool needs real authorisation: per-user permissions, ORM-level scoping, audit rows next to the data. That has not changed. What Skills over MCP changes is the guidance layer. Instead of pasting usage instructions into every client prompt, the server can ship the playbook with the tools, versioned with them. In n8n the same idea arrives as Skills Hub plus workflows, which suits business automation where the exact steps already live in workflows a team trusts.</p>
+        <p class="mt-3 text-base leading-7">A sensible split for a Bangladeshi business I would actually deploy today: Django owns the system of record and exposes narrow, permission-scoped tools, as I described in my guide to building an <a class="font-bold text-nvidia-green underline" href="mcp-server-django.html">MCP server in Django</a>. n8n owns the messy cross-app choreography, Sheets, WhatsApp, courier APIs, the tools local businesses actually run on. Skills carry the house rules for both. And the preview parts stay on internal, low-risk jobs, order lookups, draft replies, report assembly, until the extension settles and Enterprise support lands. If you are comparing automation platforms before committing, my <a class="font-bold text-nvidia-green underline" href="n8n-vs-make-2026.html">n8n vs Make comparison</a> covers the pricing side, and the <a class="font-bold text-nvidia-green underline" href="../services/ai-automation-engineer.html">AI automation service page</a> explains how I build these systems for clients.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">What I would test this week, and what I would not ship</h2>
+        <p class="mt-3 text-base leading-7">Test: one project skill for a read-only job, referencing one workflow with a read-only credential, synced from GitHub with human acceptance on updates. Measure whether the agent stops skipping the lookup step, and check the execution log tells you what happened. That is a fair preview trial with a boring failure mode.</p>
+        <p class="mt-3 text-base leading-7">Do not ship yet: customer-facing write actions riding on a skill-referenced workflow with broad credentials, anything where you need caller identity inside the workflow for compliance, and anything you cannot afford to rework when the beta extension changes shape. n8n roadmap mentions first-class custom MCP servers bundling skills, workflows and agents for outside agents, and sharing skills on the Skills Hub. Promising direction, still roadmap. Build on what is documented today, keep the approval gates, and let the preview mature. You can read more <a class="font-bold text-nvidia-green underline" href="../about.html">about me</a> or start from my <a class="font-bold text-nvidia-green underline" href="../index.html">homepage</a> if you want this kind of automation built properly.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">Frequently asked questions</h2>
+        <p class="mt-3 text-base leading-7"><strong>What is n8n Skills over MCP?</strong> Preview support, announced 2 December 2026 for n8n 2.45.0+, for serving Skills Hub skills to MCP clients through the beta MCP skills extension, with search-and-read tools as a fallback for clients without native support.</p>
+        <p class="mt-3 text-base leading-7"><strong>What are workflows in skills?</strong> From 15 December 2026 in n8n 3.5.0+, a project skill can @-mention a workflow, which becomes a callable tool when the skill loads, so exact steps run the same way every time.</p>
+        <p class="mt-3 text-base leading-7"><strong>Which credentials does the workflow use?</strong> Its own configured credentials, whoever calls it. Secrets stay away from the model, but callers effectively borrow that scope, so keep it narrow and read-only where possible.</p>
+        <p class="mt-3 text-base leading-7"><strong>Is it production ready?</strong> No. Preview feature, beta extension, gradual rollout, not on Enterprise yet. n8n itself says avoid relying on it in production for now.</p>
+        <p class="mt-3 text-base leading-7"><strong>Who wrote this?</strong> I am Joy Sutradhar, a Django backend engineer in Bangladesh, Software Engineer and Mentor at Fridaysoft, and founder of PagePilot.</p>
+      </div>
+    </section>
+    <section class="mt-10 border border-nvidia-hairline bg-nvidia-soft p-6">
+      <h2 class="text-2xl font-bold text-nvidia-black">Related topics</h2>
+      <div class="mt-4 flex flex-wrap gap-3">
+        <a href="n8n-ai-agents.html" class="border border-nvidia-hairline bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.18em] text-nvidia-black">AI agents in n8n that ask before they act</a>
+        <a href="mcp-server-django.html" class="border border-nvidia-hairline bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.18em] text-nvidia-black">MCP server in Django</a>
+        <a href="ai-agent-security.html" class="border border-nvidia-hairline bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.18em] text-nvidia-black">AI agent security checklist</a>
+      </div>
+      <p class="mt-4 text-sm leading-7">Sources checked 27 December 2026: n8n official blog, <a class="font-bold text-nvidia-green underline" href="https://blog.n8n.io/workflows-in-your-skills/">Workflows in your skills</a> (15 December 2026, preview terms, credential behaviour, plan availability); <a class="font-bold text-nvidia-green underline" href="https://beyondthe.news/dossiers/n8n-skills-over-mcp-github-sync-reviewed-updates-december-2026">Beyond the News dossier on n8n Skills over MCP</a> (2 December announcement, Skill Sync from 2.50.0, version timeline, updated through 24 December); <a class="font-bold text-nvidia-green underline" href="https://cortexflow.tech/blog/skills-over-mcp-n8n-skills-hub-preview/">CortexFlow on Skills over MCP in n8n</a> (Google Trends figure as cited there, US past 7 days checked 4 December 2026); <a class="font-bold text-nvidia-green underline" href="https://www.mcpinstall.com/blog/skills-over-mcp">MCPInstall on how Skills over MCP works</a> (SEP-2640 mechanics, 24 November 2026 public beta). Preview features change between releases, so check n8n current docs before building on this.</p>
+    </section>
+    <div class="mt-10 flex flex-wrap gap-3">
+      <a href="index.html" class="inline-flex items-center border border-nvidia-green bg-nvidia-green px-4 py-3 text-sm font-bold uppercase tracking-[0.2em] text-black">Back to blog</a>
+      <a href="../index.html#contact" class="inline-flex items-center border border-nvidia-hairline px-4 py-3 text-sm font-bold uppercase tracking-[0.2em] text-nvidia-black">Contact Joy</a>
+    </div>
+  </article>
+  <footer class="border-t border-nvidia-hairline bg-white">
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-nvidia-mute sm:px-6 lg:px-8">
+      <p>© 2026 Joy Sutradhar. All rights reserved.</p>
+      <nav aria-label="Footer" class="flex flex-wrap gap-4 font-semibold text-nvidia-black">
+        <a href="/">Home</a>
+        <a href="/about.html">About</a>
+        <a href="/services/">Services</a>
+        <a href="/blog/">Blog</a>
+        <a href="/resume.html">Résumé</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
