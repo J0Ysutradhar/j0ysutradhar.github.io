@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Django REST Framework vs Django Ninja in December 2026: tested differences in errors (400 vs 422), PUT, pagination, async and OpenAPI, and when to stay, switch, or run both." />
+  <meta name="keywords" content="Django REST Framework vs Django Ninja, DRF vs Django Ninja, Django Ninja or DRF, migrate DRF to Django Ninja, Django API framework 2026" />
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+  <link rel="canonical" href="https://joysutradhar.pro.bd/blog/django-rest-framework-vs-django-ninja.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Joy Sutradhar Portfolio" />
+  <meta property="og:title" content="Django REST Framework vs Django Ninja: The Error Contract Decides, Not Speed" />
+  <meta property="og:description" content="400 vs 422, PUT semantics, pagination 404 vs empty 200: the client-visible differences between DRF 3.18.3 and Django Ninja 1.8.0, tested, plus when to stay or switch." />
+  <meta property="og:url" content="https://joysutradhar.pro.bd/blog/django-rest-framework-vs-django-ninja.html" />
+  <meta property="og:image" content="https://joysutradhar.pro.bd/og-image.svg" />
+  <meta property="og:image:alt" content="Joy Sutradhar on Django REST Framework vs Django Ninja" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Django REST Framework vs Django Ninja: The Error Contract Decides, Not Speed" />
+  <meta name="twitter:description" content="Django REST Framework vs Django Ninja in December 2026: tested differences in errors (400 vs 422), PUT, pagination, async and OpenAPI, and when to stay, switch, or run both." />
+  <meta name="twitter:image" content="https://joysutradhar.pro.bd/og-image.svg" />
+  <meta name="twitter:image:alt" content="Joy Sutradhar on Django REST Framework vs Django Ninja" />
+  <title>Django REST Framework vs Django Ninja: The Error Contract Decides, Not Speed</title>
+  <link rel="stylesheet" href="../assets/css/tailwind.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
+  <style>body{font-family:Inter,Arial,Helvetica,sans-serif}</style>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {"@type": "BreadcrumbList", "itemListElement": [
+          {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://joysutradhar.pro.bd/"},
+          {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://joysutradhar.pro.bd/blog/"},
+          {"@type": "ListItem", "position": 3, "name": "Django REST Framework vs Django Ninja", "item": "https://joysutradhar.pro.bd/blog/django-rest-framework-vs-django-ninja.html"}
+        ]},
+        {"@type": "BlogPosting",
+          "headline": "Django REST Framework vs Django Ninja: The Error Contract Decides, Not Speed",
+          "description": "Django REST Framework vs Django Ninja in December 2026: tested differences in errors (400 vs 422), PUT, pagination, async and OpenAPI, and when to stay, switch, or run both.",
+          "author": {"@id": "https://joysutradhar.pro.bd/#person"},
+          "publisher": {"@id": "https://joysutradhar.pro.bd/#person"},
+          "datePublished": "2026-12-28T10:16:00+06:00",
+          "dateModified": "2026-12-28T10:16:00+06:00",
+          "mainEntityOfPage": "https://joysutradhar.pro.bd/blog/django-rest-framework-vs-django-ninja.html",
+          "image": "https://joysutradhar.pro.bd/joy.webp",
+          "keywords": "Django REST Framework vs Django Ninja, DRF vs Django Ninja, Django API framework",
+          "articleSection": "Backend Engineering",
+          "about": {"@id": "https://joysutradhar.pro.bd/#person"},
+          "inLanguage": "en"
+        },
+        {"@type": "FAQPage", "mainEntity": [
+          {"@type": "Question", "name": "Is Django Ninja faster than Django REST Framework?", "acceptedAnswer": {"@type": "Answer", "text": "A little, in the December 2026 test I cite here. Djass built the same API twice on Django 6.1.4, DRF 3.18.3 and Django Ninja 1.8.0 and measured Ninja serving a 500-row list about 1.2 times as fast as DRF, with serialization about 1.5 times as fast. That was SQLite, in process, with no network or PostgreSQL, so treat it as a small edge, not a reason to migrate a working API."}},
+          {"@type": "Question", "name": "Should I migrate from DRF to Django Ninja?", "acceptedAnswer": {"@type": "Answer", "text": "Usually not, if your DRF API works and clients depend on its error format. Migration changes status codes (400 becomes 422), error bodies, pagination behaviour and update semantics, so it is a client-facing contract change, not a refactor. Add Ninja for new endpoints under a new prefix if you want to try it, and migrate old routes only with a version bump and contract tests."}},
+          {"@type": "Question", "name": "Can DRF and Django Ninja run in the same Django project?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Both sit on the same Django project, ORM, admin and auth, mounted at different URL prefixes. That is the safest adoption path: keep existing DRF routes untouched, build new endpoints in Ninja, and compare them on real traffic before deciding anything bigger."}},
+          {"@type": "Question", "name": "Which is better for a new Django project in 2027?", "acceptedAnswer": {"@type": "Answer", "text": "If your API is mostly standard CRUD and you want generic viewsets, the browsable API and the largest package ecosystem, DRF is the safe default. If you want type-hinted schemas, OpenAPI docs without an extra package, and async views for I/O-bound work, Ninja is the more modern writing experience. Either way, decide your error format, pagination and versioning on day one."}},
+          {"@type": "Question", "name": "Who wrote this guide?", "acceptedAnswer": {"@type": "Answer", "text": "Joy Sutradhar, a Python and Django backend engineer in Dhaka, Bangladesh. He is a Software Engineer and Course Coordinator and Mentor at Fridaysoft, where he builds software for clients and teaches AI automation and web development, and he is the founder and lead developer of PagePilot."}}
+        ]}
+      ]
+    }
+  </script>
+</head>
+<body class="bg-white text-nvidia-body antialiased">
+  <header class="border-b border-nvidia-hairline bg-white">
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
+      <a href="/" class="text-base font-extrabold tracking-tight text-nvidia-black">Joy Sutradhar</a>
+      <nav aria-label="Site" class="flex flex-wrap gap-4 text-sm font-semibold text-nvidia-black">
+        <a href="/" class="transition-colors hover:text-nvidia-green">Home</a>
+        <a href="/about.html" class="transition-colors hover:text-nvidia-green">About</a>
+        <a href="/services/" class="transition-colors hover:text-nvidia-green">Services</a>
+        <a href="/blog/" class="transition-colors hover:text-nvidia-green">Blog</a>
+        <a href="/resume.html" class="transition-colors hover:text-nvidia-green">Résumé</a>
+        <a href="/#contact" class="transition-colors hover:text-nvidia-green">Contact</a>
+      </nav>
+    </div>
+  </header>
+  <article class="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
+    <nav aria-label="Breadcrumb" class="text-sm text-nvidia-mute">
+      <a href="../index.html" class="font-semibold uppercase tracking-[0.2em] text-nvidia-black">Home</a><span class="mx-2">/</span>
+      <a href="index.html" class="font-semibold uppercase tracking-[0.2em] text-nvidia-black">Blog</a><span class="mx-2">/</span>
+      <span class="font-semibold uppercase tracking-[0.2em] text-nvidia-mute">Django REST Framework vs Django Ninja</span>
+    </nav>
+    <p class="text-[11px] font-bold uppercase tracking-[0.3em] text-nvidia-green">Backend · Django · APIs</p>
+    <h1 class="mt-3 text-4xl font-extrabold tracking-tight text-nvidia-black sm:text-5xl">Django REST Framework vs Django Ninja: The Error Contract Decides, Not Speed</h1>
+    <p class="mt-3 text-xs font-bold uppercase tracking-[0.2em] text-nvidia-mute">Published 28 Dec 2026 · By Joy Sutradhar</p>
+    <p class="mt-4 text-base leading-7"><strong>Django REST Framework vs Django Ninja</strong> is usually argued on speed and syntax, and both arguments miss the point. What actually decides it is your error contract: what your clients receive when a request is wrong, and how much of that contract you would break by switching. I am Joy Sutradhar, a Python and Django backend engineer in Dhaka, Bangladesh, Software Engineer and Course Coordinator &amp; Mentor at Fridaysoft, where I build software for clients and teach web development and AI automation. My production Django work, including PagePilot, runs on DRF, so this is not a fan post for either side. It is the decision I would want a client or a student to make with open eyes in December 2026.</p>
+    <section class="mt-10 border border-nvidia-hairline bg-nvidia-soft p-6">
+      <h2 class="text-xl font-bold text-nvidia-black">The short answer</h2>
+      <p class="mt-3 text-base leading-7">Pick <strong>DRF</strong> (3.18.3, October 2026) when your API is mostly standard CRUD, you want generic viewsets, the browsable API, and the largest third-party ecosystem in Django. Pick <strong>Django Ninja</strong> (1.8.0, 8 November 2026) when you want type-hinted request and response schemas, OpenAPI documentation without an extra package, and <code>async def</code> views inside Django. On speed the measured gap is small: in a December 2026 side-by-side test on Django 6.1.4, Ninja served a 500-row list about 1.2 times as fast as DRF. That will not rescue a slow query, and it is not a reason to migrate a working API. The differences that will bite your clients are status codes, error bodies, PUT behaviour and pagination, and those are below.</p>
+    </section>
+    <section class="mt-10 space-y-6">
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">Two philosophies on the same Django</h2>
+        <p class="mt-3 text-base leading-7">Both frameworks sit on the same Django project. Same ORM, same admin, same auth, same migrations. You are not choosing a stack, you are choosing how an endpoint is declared. DRF is class-based and explicit: serializers describe how objects convert to and from JSON, viewsets group the routes for a resource, routers generate the URLs, and permission, authentication, throttling and pagination are pluggable classes. A <code>ModelViewSet</code> gives you list, create, retrieve, update, partial update and delete in a few lines, with the owner filter living in <code>get_queryset</code>. When a client project is CRUD-heavy, that is real money saved, and it is why DRF is still my default for client APIs at Fridaysoft.</p>
+        <p class="mt-3 text-base leading-7">Ninja is function-based and type-driven, in the style FastAPI popularised. Each route is a plain function, its type hints and Pydantic schemas declare the input and output, and validation, serialization and OpenAPI generation all come from that signature. The contract is visible in the code instead of spread across a serializer, a viewset and a router. The cost is that nothing is generated for you: the owner filter, the update logic and the permission check are yours to write in every route. That makes a missing filter easier to spot in review, and easier to forget at 2 a.m. If you are weighing leaving Django entirely, that is a different question, and I covered it in <a class="font-bold text-nvidia-green underline" href="django-vs-fastapi-2026.html">Django vs FastAPI in 2026</a>.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">The differences your clients will actually feel</h2>
+        <p class="mt-3 text-base leading-7">The most useful comparison published this month is from Djass, who built the same notes API twice, once in each framework, and ran the same 25 requests against both (Django 6.1.4, DRF 3.18.3, Django Ninja 1.8.0, Pydantic 2.14.4, SQLite, tested 17 December 2026). I am citing their measurements, not claiming them as mine, and their caveats matter: no PostgreSQL, no multiple workers, no real network. What they found is exactly what I warn students about when they ask to rewrite a working API for fashion.</p>
+        <div class="mt-4 overflow-x-auto">
+          <table class="w-full border border-nvidia-hairline text-left text-sm leading-6">
+            <thead><tr class="bg-nvidia-soft"><th class="border border-nvidia-hairline p-3">Request</th><th class="border border-nvidia-hairline p-3">DRF 3.18.3</th><th class="border border-nvidia-hairline p-3">Django Ninja 1.8.0</th></tr></thead>
+            <tbody>
+              <tr><td class="border border-nvidia-hairline p-3">POST missing a required field</td><td class="border border-nvidia-hairline p-3">400 with a field-to-messages map</td><td class="border border-nvidia-hairline p-3">422 with a Pydantic error list</td></tr>
+              <tr><td class="border border-nvidia-hairline p-3">POST with a number where a string belongs</td><td class="border border-nvidia-hairline p-3">201, coerced and saved as text</td><td class="border border-nvidia-hairline p-3">422, rejected as the wrong type</td></tr>
+              <tr><td class="border border-nvidia-hairline p-3">PUT with only one field</td><td class="border border-nvidia-hairline p-3">200, omitted field keeps its old value</td><td class="border border-nvidia-hairline p-3">200, omitted field reset to its schema default</td></tr>
+              <tr><td class="border border-nvidia-hairline p-3">Page past the end of a list</td><td class="border border-nvidia-hairline p-3">404, invalid page</td><td class="border border-nvidia-hairline p-3">200 with an empty items list and a count</td></tr>
+              <tr><td class="border border-nvidia-hairline p-3">Async view</td><td class="border border-nvidia-hairline p-3">Not supported in the same way</td><td class="border border-nvidia-hairline p-3">200, async views are first-class</td></tr>
+              <tr><td class="border border-nvidia-hairline p-3">500-row list speed</td><td class="border border-nvidia-hairline p-3">Baseline, roughly 11.6 to 12.0 ms</td><td class="border border-nvidia-hairline p-3">About 1.2x faster, roughly 9.8 to 10.3 ms</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-3 text-base leading-7">Read that table as a migration bill. A mobile app or a partner integration built against DRF expects 400 and a field map it can render next to form inputs. After a Ninja migration it gets 422 and a different body, requests DRF used to coerce now fail, a PUT that used to be forgiving now wipes a field to its default, and an out-of-range page stops being an error. None of these behaviours is wrong. All of them are breaking changes. This is why I tell clients the framework question is a contract question first and a developer-experience question second.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">The ModelSchema trap worth knowing before you start</h2>
+        <p class="mt-3 text-base leading-7">One finding from that same test deserves its own warning, because it turns a client mistake into your 500 error. In Ninja 1.8.0, a <code>ModelSchema</code> built from a model field with <code>blank=True</code> and <code>null=False</code> makes that field nullable in the schema, even though the database column is not. Post without that field and the schema hands your view <code>None</code>, the insert hits a NOT NULL constraint, and the client gets a 500 instead of a validation error. DRF answers the same request with a clean 400. The fix is to declare the field yourself with a string default, <code>body: str = ""</code>, and keep it out of <code>Meta.fields</code>. Then audit every <code>blank=True</code> text field in your schemas and check the generated OpenAPI does not list null for it. It is a small thing, and exactly the kind of small thing that only shows up in production if nobody tested the missing-field case.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">Where Ninja genuinely wins</h2>
+        <p class="mt-3 text-base leading-7">Three wins are real. First, <strong>OpenAPI without an extra package</strong>: Ninja generates the schema and interactive docs from your type hints, while DRF needs drf-spectacular bolted on. For a public or partner API, generated docs that cannot drift from the code are worth a lot. Second, <strong>async views</strong>: if your endpoint spends its life waiting on other services, an AI provider, a payment gateway, a WhatsApp API, Ninja lets that view be <code>async def</code> inside Django, and DRF does not offer the same path. Third, <strong>type safety at the boundary</strong>: Pydantic rejects the wrong type instead of coercing it, and a type checker can verify your schemas in a way serializer fields are not verified. For a new API with a typed frontend team, that contract discipline is the strongest argument Ninja has.</p>
+        <p class="mt-3 text-base leading-7">Where DRF wins is equally concrete. Generic CRUD with almost no code. The browsable API, which non-technical stakeholders and support staff genuinely use. Object-level permissions, throttling classes, and a decade of third-party packages, from django-filter to JWT tooling, that assume DRF. And the hiring pool: in Dhaka and everywhere else, far more backend developers can maintain a DRF codebase on day one. If you are pricing a build, that maintainability is part of the cost, which is why I break it down in <a class="font-bold text-nvidia-green underline" href="django-developer-cost-bangladesh.html">what a Django developer costs in Bangladesh</a>.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">My rule: stay, start, or run both</h2>
+        <p class="mt-3 text-base leading-7"><strong>Existing DRF API with real clients: stay.</strong> Migrating a functioning API delivers nothing a user can see, and the table above is the list of things you would break finding that out. Spend the same hours on query performance, tests and documentation. <strong>New Django project: choose by shape.</strong> CRUD-heavy admin-style API, DRF. Typed contract, generated docs, async I/O, Ninja. <strong>Curious but committed: run both.</strong> They coexist in one project at different prefixes, so mount Ninja at <code>/api/v2</code> for new endpoints, keep DRF serving the old ones, and let real traffic settle the argument. If you do migrate routes later, treat it as a version change: contract tests on error bodies and status codes first, then code.</p>
+        <p class="mt-3 text-base leading-7">Whichever you pick, the decisions that make an API pleasant are the same, and I teach them the same way at Fridaysoft: consistent naming, pagination from the first endpoint, versioning before you need it, and error responses that say what went wrong in a shape your frontend can render. Frameworks change every few years. A clean contract survives all of them. If you want a second pair of eyes on that choice for your product, my <a class="font-bold text-nvidia-green underline" href="../services/django-app-development.html">Django app development service</a> is where that work starts, and <a class="font-bold text-nvidia-green underline" href="../about.html">my background</a> is on the About page. You can also read <a class="font-bold text-nvidia-green underline" href="hire-django-developer-bangladesh.html">how to hire a Django developer in Bangladesh</a> before you commit to anyone, including me.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">Frequently asked questions</h2>
+        <p class="mt-3 text-base leading-7"><strong>Is Django Ninja faster than Django REST Framework?</strong> A little, in the December 2026 test cited here: about 1.2x on a 500-row list, on SQLite in process. A small edge, not a migration reason.</p>
+        <p class="mt-3 text-base leading-7"><strong>Should I migrate from DRF to Django Ninja?</strong> Usually not. It changes status codes, error bodies, PUT behaviour and pagination, so it is a client-facing contract change. Add Ninja for new endpoints instead.</p>
+        <p class="mt-3 text-base leading-7"><strong>Can both run in one project?</strong> Yes, at different URL prefixes, on the same ORM, admin and auth. That is the safest way to evaluate Ninja.</p>
+        <p class="mt-3 text-base leading-7"><strong>Which for a new project in 2027?</strong> DRF for CRUD speed and ecosystem, Ninja for typed schemas, built-in OpenAPI and async views. Decide your error format and pagination either way.</p>
+        <p class="mt-3 text-base leading-7"><strong>Who wrote this?</strong> I am Joy Sutradhar, a Django backend engineer in Bangladesh, Software Engineer and Mentor at Fridaysoft, and founder of PagePilot. More on <a class="font-bold text-nvidia-green underline" href="../index.html">my homepage</a>.</p>
+      </div>
+    </section>
+    <section class="mt-10 border border-nvidia-hairline bg-nvidia-soft p-6">
+      <h2 class="text-xl font-bold text-nvidia-black">Related topics</h2>
+      <div class="mt-4 flex flex-wrap gap-3">
+        <a href="django-vs-fastapi-2026.html" class="border border-nvidia-hairline bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.18em] text-nvidia-black">Django vs FastAPI in 2026</a>
+        <a href="hire-django-developer-bangladesh.html" class="border border-nvidia-hairline bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.18em] text-nvidia-black">Hire a Django developer in Bangladesh</a>
+        <a href="django-developer-cost-bangladesh.html" class="border border-nvidia-hairline bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.18em] text-nvidia-black">Django developer cost in Bangladesh</a>
+      </div>
+      <p class="mt-4 text-sm leading-7">Sources checked 28 December 2026: <a class="font-bold text-nvidia-green underline" href="https://djass.dev/blog/django-ninja-vs-drf">Djass, Django Ninja vs DRF, the same API built twice and tested</a> (updated December 2026, tested 17 December 2026 on Django 6.1.4, DRF 3.18.3, Django Ninja 1.8.0; error, PUT, pagination and speed figures); <a class="font-bold text-nvidia-green underline" href="https://www.djangozen.com/blog/post/django-rest-framework-vs-django-ninja/">DjangoZen on choosing an API layer</a> (7 August 2026); <a class="font-bold text-nvidia-green underline" href="https://devstudioonline.com/articles/python/django-rest-framework-vs-django-ninja-vs-fastapi-choosing-a-python-api-framework/">DevStudio comparison</a> (8 December 2026). Versions move fast, so check current releases before building on this.</p>
+    </section>
+    <div class="mt-10 flex flex-wrap gap-3">
+      <a href="index.html" class="inline-flex items-center border border-nvidia-green bg-nvidia-green px-4 py-3 text-sm font-bold uppercase tracking-[0.2em] text-black">Back to blog</a>
+      <a href="../index.html#contact" class="inline-flex items-center border border-nvidia-hairline px-4 py-3 text-sm font-bold uppercase tracking-[0.2em] text-nvidia-black">Contact Joy</a>
+    </div>
+  </article>
+  <footer class="border-t border-nvidia-hairline bg-white">
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-nvidia-mute sm:px-6 lg:px-8">
+      <p>© 2026 Joy Sutradhar. All rights reserved.</p>
+      <nav aria-label="Footer" class="flex flex-wrap gap-4 font-semibold text-nvidia-black">
+        <a href="/">Home</a>
+        <a href="/about.html">About</a>
+        <a href="/services/">Services</a>
+        <a href="/blog/">Blog</a>
+        <a href="/resume.html">Résumé</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
