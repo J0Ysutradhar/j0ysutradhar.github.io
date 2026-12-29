@@ -14,7 +14,7 @@
   </url>
   <url>
     <loc>https://joysutradhar.pro.bd/blog/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://joysutradhar.pro.bd/blog/backend-engineer-in-dhaka.html</loc>
@@ -70,7 +70,7 @@
   </url>
   <url>
     <loc>https://joysutradhar.pro.bd/blog/n8n-v3-upgrade.html</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://joysutradhar.pro.bd/services/ai-automation-engineer.html</loc>
@@ -155,5 +155,9 @@
   <url>
     <loc>https://joysutradhar.pro.bd/blog/django-rest-framework-vs-django-ninja.html</loc>
     <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://joysutradhar.pro.bd/blog/self-host-n8n-cost.html</loc>
+    <lastmod>2026-12-29</lastmod>
   </url>
 </urlset>
