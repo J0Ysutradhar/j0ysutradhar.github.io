@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Build a SaaS with Django in 2026: shared tables vs django-tenants, billing webhooks that cannot double charge, background jobs, and the architecture mistakes that cost founders." />
+  <meta name="keywords" content="build SaaS with Django, Django SaaS architecture, Django multi-tenancy, django-tenants vs shared tables, Django subscription billing webhooks" />
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+  <link rel="canonical" href="https://joysutradhar.pro.bd/blog/build-saas-with-django.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Joy Sutradhar Portfolio" />
+  <meta property="og:title" content="Building a SaaS with Django: Multi-Tenancy, Billing Webhooks and the Mistakes That Cost You" />
+  <meta property="og:description" content="Build a SaaS with Django in 2026: shared tables vs django-tenants, billing webhooks that cannot double charge, background jobs, and the architecture mistakes that cost founders." />
+  <meta property="og:url" content="https://joysutradhar.pro.bd/blog/build-saas-with-django.html" />
+  <meta property="og:image" content="https://joysutradhar.pro.bd/og-image.svg" />
+  <meta property="og:image:alt" content="Joy Sutradhar on building a SaaS with Django" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Building a SaaS with Django: Multi-Tenancy, Billing Webhooks and the Mistakes That Cost You" />
+  <meta name="twitter:description" content="Build a SaaS with Django in 2026: shared tables vs django-tenants, billing webhooks that cannot double charge, background jobs, and the architecture mistakes that cost founders." />
+  <meta name="twitter:image" content="https://joysutradhar.pro.bd/og-image.svg" />
+  <meta name="twitter:image:alt" content="Joy Sutradhar on building a SaaS with Django" />
+  <title>Building a SaaS with Django: Multi-Tenancy, Billing Webhooks and the Mistakes That Cost You</title>
+  <link rel="stylesheet" href="../assets/css/tailwind.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
+  <style>body{font-family:Inter,Arial,Helvetica,sans-serif}</style>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {"@type": "BreadcrumbList", "itemListElement": [
+          {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://joysutradhar.pro.bd/"},
+          {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://joysutradhar.pro.bd/blog/"},
+          {"@type": "ListItem", "position": 3, "name": "Build SaaS with Django", "item": "https://joysutradhar.pro.bd/blog/build-saas-with-django.html"}
+        ]},
+        {"@type": "BlogPosting",
+          "headline": "Building a SaaS with Django: Multi-Tenancy, Billing Webhooks and the Mistakes That Cost You",
+          "description": "Build a SaaS with Django in 2026: shared tables vs django-tenants, billing webhooks that cannot double charge, background jobs, and the architecture mistakes that cost founders.",
+          "author": {"@id": "https://joysutradhar.pro.bd/#person"},
+          "publisher": {"@id": "https://joysutradhar.pro.bd/#person"},
+          "datePublished": "2026-12-30T10:16:00+06:00",
+          "dateModified": "2026-12-30T10:16:00+06:00",
+          "mainEntityOfPage": "https://joysutradhar.pro.bd/blog/build-saas-with-django.html",
+          "image": "https://joysutradhar.pro.bd/joy.webp",
+          "keywords": "build SaaS with Django, Django SaaS architecture, Django multi-tenancy",
+          "articleSection": "Backend Engineering",
+          "about": {"@id": "https://joysutradhar.pro.bd/#person"},
+          "inLanguage": "en"
+        },
+        {"@type": "FAQPage", "mainEntity": [
+          {"@type": "Question", "name": "Is Django good for building a SaaS?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, for most B2B SaaS products. Django gives you authentication, an admin, an ORM, migrations and security defaults in one framework, so a small team spends its time on the product instead of plumbing. PagePilot, the SaaS I founded, runs on Django with PostgreSQL, Redis and n8n. Django is a weaker fit when your core problem is raw real-time throughput rather than business rules and data."}},
+          {"@type": "Question", "name": "Should a Django SaaS use django-tenants or shared tables?", "acceptedAnswer": {"@type": "Answer", "text": "Start with shared tables and a workspace foreign key on every tenant-owned row, ideally with PostgreSQL row-level security as a second lock. Choose django-tenants, which gives each customer a separate PostgreSQL schema, when a customer contractually requires that separation and you expect tens or hundreds of tenants, not thousands, because every migration then runs once per tenant."}},
+          {"@type": "Question", "name": "How should subscription billing work in a Django SaaS?", "acceptedAnswer": {"@type": "Answer", "text": "Treat the payment provider as the source of truth and your database as a mirror updated only by verified webhooks. Never grant access from the checkout success redirect. Store every webhook event ID with a unique constraint, make handlers safe to run twice, re-fetch the subscription instead of trusting event order, and define a grace period for failed payments."}},
+          {"@type": "Question", "name": "What stack do you need to build a SaaS with Django?", "acceptedAnswer": {"@type": "Answer", "text": "Django on PostgreSQL, Redis for cache and queues, a background worker such as Celery for anything slow or scheduled, Django REST Framework or Django Ninja if you need an API, and a payment provider with proper webhooks. Add object storage for uploads and error tracking before your first paying customer, not after."}},
+          {"@type": "Question", "name": "Who wrote this guide?", "acceptedAnswer": {"@type": "Answer", "text": "Joy Sutradhar, a Python and Django backend engineer in Dhaka, Bangladesh. He is a Software Engineer and Course Coordinator and Mentor at Fridaysoft, where he builds software for clients and teaches AI automation and web development, and he is the founder and lead developer of PagePilot."}}
+        ]}
+      ]
+    }
+  </script>
+</head>
+<body class="bg-white text-nvidia-body antialiased">
+  <header class="border-b border-nvidia-hairline bg-white">
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
+      <a href="/" class="text-base font-extrabold tracking-tight text-nvidia-black">Joy Sutradhar</a>
+      <nav aria-label="Site" class="flex flex-wrap gap-4 text-sm font-semibold text-nvidia-black">
+        <a href="/" class="transition-colors hover:text-nvidia-green">Home</a>
+        <a href="/about.html" class="transition-colors hover:text-nvidia-green">About</a>
+        <a href="/services/" class="transition-colors hover:text-nvidia-green">Services</a>
+        <a href="/blog/" class="transition-colors hover:text-nvidia-green">Blog</a>
+        <a href="/resume.html" class="transition-colors hover:text-nvidia-green">Résumé</a>
+        <a href="/#contact" class="transition-colors hover:text-nvidia-green">Contact</a>
+      </nav>
+    </div>
+  </header>
+  <article class="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
+    <nav aria-label="Breadcrumb" class="text-sm text-nvidia-mute">
+      <a href="../index.html" class="font-semibold uppercase tracking-[0.2em] text-nvidia-black">Home</a><span class="mx-2">/</span>
+      <a href="index.html" class="font-semibold uppercase tracking-[0.2em] text-nvidia-black">Blog</a><span class="mx-2">/</span>
+      <span class="font-semibold uppercase tracking-[0.2em] text-nvidia-mute">Build SaaS with Django</span>
+    </nav>
+    <p class="text-[11px] font-bold uppercase tracking-[0.3em] text-nvidia-green">Backend Engineering · Django · SaaS</p>
+    <h1 class="mt-3 text-4xl font-extrabold tracking-tight text-nvidia-black sm:text-5xl">Building a SaaS with Django: Multi-Tenancy, Billing Webhooks and the Mistakes That Cost You</h1>
+    <p class="mt-3 text-xs font-bold uppercase tracking-[0.2em] text-nvidia-mute">Published 30 Dec 2026 · By Joy Sutradhar</p>
+    <p class="mt-4 text-base leading-7">If you want to <strong>build a SaaS with Django</strong>, the framework is the easy part. The decisions that cost founders money are quieter: how one customer's data is kept away from another's, who is allowed to say a subscription is paid, and what happens when a background job runs twice. I am Joy Sutradhar, a Python and Django backend engineer in Dhaka, Bangladesh, Software Engineer and Course Coordinator &amp; Mentor at Fridaysoft, where I build software for clients and teach AI automation and web development. I am also the founder and lead developer of PagePilot, a SaaS for Facebook Page scheduling, analytics and workflow triggers built on Django, PostgreSQL, Redis and n8n. This guide separates what PagePilot actually runs on from the general advice I give clients, because mixing those two up is how architecture posts mislead people.</p>
+    <section class="mt-10 border border-nvidia-hairline bg-nvidia-soft p-6">
+      <h2 class="text-xl font-bold text-nvidia-black">The short answer</h2>
+      <p class="mt-3 text-base leading-7">Start boring and stay boring longer than feels fashionable: <strong>Django on PostgreSQL, shared tables with a workspace foreign key on every tenant-owned row, Redis plus a background worker for slow work, and billing state that changes only when a verified webhook says so.</strong> Add PostgreSQL row-level security as a second lock if a cross-customer leak would be catastrophic. Reach for schema-per-tenant with django-tenants only when a customer requires that separation and your tenant count will stay in the tens or hundreds. Most SaaS products die from unclear value, not from choosing the second-best tenancy model.</p>
+    </section>
+    <section class="mt-10 space-y-6">
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">Why Django still earns its place in a SaaS stack</h2>
+        <p class="mt-3 text-base leading-7">A SaaS product is mostly accounts, permissions, records, money and messages. That is exactly the boring centre Django was built for. Authentication, password reset, an admin your support team can actually use, migrations, form and serializer validation, and security defaults for CSRF, clickjacking and password hashing arrive together and agree with each other. When I teach web development at Fridaysoft, students are surprised how much of a real product is that centre. Founders should be too, because every week spent rebuilding it is a week not spent finding out whether anyone wants the product.</p>
+        <p class="mt-3 text-base leading-7">The honest limits matter as well. Django is not the tool I would pick for a product whose core is millions of tiny real-time events a minute, and its async support, while real, is not the centre of the framework. That is why my usual shape is Django owning the truth and the rules, with a separate service only when a measured bottleneck demands one. I worked through that split in <a class="font-bold text-nvidia-green underline" href="django-vs-fastapi-2026.html">Django vs FastAPI in 2026</a>, and the API layer choice in <a class="font-bold text-nvidia-green underline" href="django-rest-framework-vs-django-ninja.html">Django REST Framework vs Django Ninja</a>. PagePilot follows the same principle: Django, PostgreSQL and Redis at the core, n8n for workflow triggers, as I described in <a class="font-bold text-nvidia-green underline" href="facebook-page-automation.html">what I built with PagePilot, Django and n8n</a>.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">Multi-tenancy: the decision you cannot quietly undo</h2>
+        <p class="mt-3 text-base leading-7">Every B2B SaaS becomes multi-tenant the day the second customer signs up. There are three common models in Django, and the right question is not which is most elegant. It is what happens when somebody makes a mistake, because somebody will.</p>
+        <div class="mt-4 overflow-x-auto">
+          <table class="w-full border border-nvidia-hairline text-left text-sm leading-6">
+            <thead><tr class="bg-nvidia-soft"><th class="border border-nvidia-hairline p-3">Model</th><th class="border border-nvidia-hairline p-3">How it works</th><th class="border border-nvidia-hairline p-3">Best when</th><th class="border border-nvidia-hairline p-3">What bites</th></tr></thead>
+            <tbody>
+              <tr><td class="border border-nvidia-hairline p-3">Shared tables</td><td class="border border-nvidia-hairline p-3">One set of tables, workspace foreign key on each row</td><td class="border border-nvidia-hairline p-3">Most SaaS, hundreds to thousands of small tenants</td><td class="border border-nvidia-hairline p-3">One forgotten filter can return every customer's rows</td></tr>
+              <tr><td class="border border-nvidia-hairline p-3">Shared tables plus row-level security</td><td class="border border-nvidia-hairline p-3">Same tables, PostgreSQL policy enforces the workspace</td><td class="border border-nvidia-hairline p-3">Shared tables, but a leak would end contracts</td><td class="border border-nvidia-hairline p-3">More moving parts, and direct ID saves can still cross-link</td></tr>
+              <tr><td class="border border-nvidia-hairline p-3">Schema per tenant (django-tenants)</td><td class="border border-nvidia-hairline p-3">Separate PostgreSQL schema per customer</td><td class="border border-nvidia-hairline p-3">Contractual isolation, tens to hundreds of tenants</td><td class="border border-nvidia-hairline p-3">Every migration runs per tenant, deploys slow as you grow</td></tr>
+              <tr><td class="border border-nvidia-hairline p-3">Database per tenant</td><td class="border border-nvidia-hairline p-3">Separate database per customer</td><td class="border border-nvidia-hairline p-3">Enterprise, regulated, data residency</td><td class="border border-nvidia-hairline p-3">Highest operational cost, backups and upgrades multiply</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-3 text-base leading-7">The freshest evidence I found this month is a tested comparison run on 22 December 2026 with Django 6.1.4, django-tenants 4.1.3 and PostgreSQL 17.12, where the authors made the mistakes on purpose. A forgotten customer filter returned every customer's rows on plain shared tables, only the current customer's rows with row-level security or django-tenants. A background job that never set the customer read everything on shared tables, read zero rows silently with row-level security, and failed loudly with django-tenants. They also measured the operational tax: adding a django-tenants tenant took about two seconds at the median because it runs all your migrations, and a failed migration can leave some customers migrated and others not. That failure table is worth more than a hundred opinion posts, mine included.</p>
+        <p class="mt-3 text-base leading-7">My rule for clients is therefore plain. <strong>Default to shared tables, scope every query by workspace in one place rather than in every view, and write tests that try to read another workspace's record by ID.</strong> Scope the form and serializer choices too, not only the list view, because accepting another customer's record ID on save is a leak with extra steps. Add row-level security when the data is sensitive enough that a second, database-level lock is worth the complexity. Choose django-tenants when isolation is a sales requirement, not a preference, and budget for slower deploys as tenants grow. What I will not do is claim PagePilot proves any one of these models for you. PagePilot proves the stack around the product. Your tenancy choice depends on your customers, and anyone who tells you otherwise is selling a boilerplate.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">Billing webhooks: the success page is not proof of payment</h2>
+        <p class="mt-3 text-base leading-7">Here is the mistake that costs real money. A customer pays, the browser redirects to your success page, your code marks the workspace as Pro. It works in testing and fails in production in every direction: the customer closes the tab before the redirect, an asynchronous payment settles minutes later, a renewal card fails three months on with no user present, or someone simply visits the success URL without paying. The redirect is user interface. It must never write billing state.</p>
+        <p class="mt-3 text-base leading-7">The production pattern, and the one I advise every SaaS client to build from day one, is this. <strong>The payment provider is the source of truth, and your database is a mirror updated only by verified webhooks.</strong> Verify the signature against the raw request body, because re-serialised JSON breaks verification. Store each event ID in a table with a unique constraint, because providers deliver at least once, not exactly once, and a redelivery must be a no-op rather than a second credit. Do not trust event order either: when a subscription event arrives, re-fetch the current subscription from the provider and write that, so the result is the same whichever order events land in. Acknowledge fast and process in a background worker, because a slow handler times out, gets retried, and turns one event into a duplicate storm. Send idempotency keys on your own create calls, derived from your record IDs, so a timed-out request retried by a job cannot create two subscriptions.</p>
+        <p class="mt-3 text-base leading-7">Then decide the human policy before launch, in writing. Which events do you handle: checkout completed, subscription created, updated and deleted, invoice paid, invoice payment failed is the usual minimum. How long is the grace period when a payment fails, what does the in-app banner say, and who gets emailed? Plan limits belong in one entitlements check on the backend, driven by the mirrored subscription state, never by plan names scattered through templates. Money is stored as integer minor units or decimals, never floats. None of this is glamorous. All of it is the difference between a billing system and a billing incident. This section is general advice from client work, not a description of PagePilot's internal billing, and I am marking it that way on purpose.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">Background jobs, Redis and the work that must not run in a request</h2>
+        <p class="mt-3 text-base leading-7">A SaaS request should do the smallest honest unit of work and hand the rest to a queue. Sending email, generating reports, syncing with a third-party API, processing a webhook, retrying a failed integration: none of these belong inside the web request, where a slow provider becomes your customer's timeout. In my stack that means Redis as cache and broker, a worker such as Celery for tasks, and scheduled jobs for the daily and hourly work every SaaS accumulates. PagePilot's workflow triggers live in that world, which is one reason n8n sits beside Django rather than inside it.</p>
+        <p class="mt-3 text-base leading-7">Two rules save more pain than any library choice. First, <strong>pass the workspace ID into every task explicitly</strong> and re-check membership and entitlements inside the task, because background jobs run without a request and therefore without the context your middleware normally sets. The tested comparison above shows what happens when that context is missing, and none of the outcomes are good. Second, <strong>make every task safe to run twice</strong>. Queues redeliver, workers die mid-job, and deploys restart things. A task that sends a welcome email, charges a card or provisions a workspace must check whether it already did so, ideally with a unique constraint doing the checking for you. Idempotency is not a billing topic. It is a SaaS topic.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">The unglamorous checklist before your first paying customer</h2>
+        <p class="mt-3 text-base leading-7">Custom user model from the first migration, because changing it later is surgery. Email as the login identifier if your customers are businesses. Roles per workspace, owner, admin, member, viewer, enforced on the backend on every endpoint, not hidden buttons in the frontend. Database constraints for uniqueness and integrity, not only application checks, because application checks race. Indexes that start with the workspace column on tenant-owned tables. Object storage for uploads, never the web server's disk. Error tracking and structured logs with workspace IDs, so a support ticket can become an answer. Backups you have restored at least once. A staging environment that resembles production closely enough to catch migration failures. And an admin view that lets you answer, in one minute, who this customer is, what plan they are on, and what last happened to their account.</p>
+        <p class="mt-3 text-base leading-7">Notice what is not on that list: microservices, Kubernetes, a second frontend framework, schema-per-tenant on day one. A monolith with clear domain apps, accounts, workspaces, billing, your core product, notifications, is not a compromise for a young SaaS. It is the fastest honest shape, and it is the shape behind my <a class="font-bold text-nvidia-green underline" href="../services/saas-development.html">SaaS development service</a> and <a class="font-bold text-nvidia-green underline" href="../services/django-app-development.html">Django app development work</a>. Split a service out when a measured load, a team boundary or a compliance rule forces it. If you are hiring for this instead of building it yourself, my guide on how to <a class="font-bold text-nvidia-green underline" href="hire-django-developer-bangladesh.html">hire a Django developer in Bangladesh</a> covers the checks that separate a SaaS builder from a tutorial follower. More about me is on <a class="font-bold text-nvidia-green underline" href="../about.html">my About page</a> and <a class="font-bold text-nvidia-green underline" href="../index.html">my homepage</a>.</p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-nvidia-black">Frequently asked questions</h2>
+        <p class="mt-3 text-base leading-7"><strong>Is Django good for building a SaaS?</strong> Yes for most B2B products. Auth, admin, ORM, migrations and security defaults in one framework means a small team builds the product instead of the plumbing. PagePilot runs on Django with PostgreSQL, Redis and n8n.</p>
+        <p class="mt-3 text-base leading-7"><strong>django-tenants or shared tables?</strong> Shared tables with a workspace foreign key first, row-level security as a second lock if a leak would be catastrophic. django-tenants when isolation is contractual and tenants number in the tens or hundreds, because migrations then run per tenant.</p>
+        <p class="mt-3 text-base leading-7"><strong>How should billing work?</strong> Provider as source of truth, your database as a webhook-updated mirror. Never grant access from the success redirect. Unique event IDs, idempotent handlers, re-fetch on subscription events, and a written grace period for failed payments.</p>
+        <p class="mt-3 text-base leading-7"><strong>What stack do I need?</strong> Django, PostgreSQL, Redis, a background worker, an API layer only if you need one, a payment provider with real webhooks, object storage and error tracking before the first paying customer.</p>
+        <p class="mt-3 text-base leading-7"><strong>Who wrote this?</strong> I am Joy Sutradhar, a Django backend engineer and automation builder in Bangladesh, Software Engineer and Mentor at Fridaysoft, and founder of PagePilot.</p>
+      </div>
+    </section>
+    <section class="mt-10 border border-nvidia-hairline bg-nvidia-soft p-6">
+      <h2 class="text-xl font-bold text-nvidia-black">Related topics</h2>
+      <div class="mt-4 flex flex-wrap gap-3">
+        <a href="facebook-page-automation.html" class="border border-nvidia-hairline bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.18em] text-nvidia-black">Facebook Page automation with PagePilot</a>
+        <a href="django-vs-fastapi-2026.html" class="border border-nvidia-hairline bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.18em] text-nvidia-black">Django vs FastAPI in 2026</a>
+        <a href="django-rest-framework-vs-django-ninja.html" class="border border-nvidia-hairline bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.18em] text-nvidia-black">DRF vs Django Ninja</a>
+      </div>
+      <p class="mt-4 text-sm leading-7">Sources checked 30 December 2026: <a class="font-bold text-nvidia-green underline" href="https://djass.dev/blog/django-multi-tenancy">Djass, Django multi-tenancy tested</a> (run 22 December 2026 on Django 6.1.4, django-tenants 4.1.3, PostgreSQL 17.12, failure table and migration timings); <a class="font-bold text-nvidia-green underline" href="https://ruslandanelian.com/blog/saas-architecture-django-billing-tenancy-scale/">Ruslan Danelian, Django SaaS architecture guide</a> (shared schema first, entitlements, webhook billing); <a class="font-bold text-nvidia-green underline" href="https://dev.to/kirill_strelnikov_d8546b8/the-django-saas-mvp-stack-i-use-in-2026-ships-in-4-6-weeks-bnc">Kirill Strelnikov, the Django SaaS MVP stack I use in 2026</a> (11 March 2026, schema-per-tenant and Stripe pattern); <a class="font-bold text-nvidia-green underline" href="https://qasim.devspero.com/insights/saas-subscription-billing-with-stripe">SaaS subscription billing with Stripe, a developer guide</a> (7 November 2026, webhooks as source of truth, idempotency, out-of-order events). PagePilot claims in this post are limited to its stack and features as listed on my homepage: scheduling, analytics and workflow triggers on Django, PostgreSQL, Redis and n8n.</p>
+    </section>
+    <div class="mt-10 flex flex-wrap gap-3">
+      <a href="index.html" class="inline-flex items-center border border-nvidia-green bg-nvidia-green px-4 py-3 text-sm font-bold uppercase tracking-[0.2em] text-black">Back to blog</a>
+      <a href="../index.html#contact" class="inline-flex items-center border border-nvidia-hairline px-4 py-3 text-sm font-bold uppercase tracking-[0.2em] text-nvidia-black">Contact Joy</a>
+    </div>
+  </article>
+
+
+  <footer class="border-t border-nvidia-hairline bg-white">
+    <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-nvidia-mute sm:px-6 lg:px-8">
+      <p>© 2026 Joy Sutradhar. All rights reserved.</p>
+      <nav aria-label="Footer" class="flex flex-wrap gap-4 font-semibold text-nvidia-black">
+        <a href="/">Home</a>
+        <a href="/about.html">About</a>
+        <a href="/services/">Services</a>
+        <a href="/blog/">Blog</a>
+        <a href="/resume.html">Résumé</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
