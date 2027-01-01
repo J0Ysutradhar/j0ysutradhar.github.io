@@ -64,7 +64,7 @@ table.entries{font-size:.92rem}table.entries td{vertical-align:top}
 <div class="deadline">
 <div class="k">Tax year 2026-27 · e-return window</div>
 <div class="big2" id="countdown">Checking the calendar…</div>
-<p id="deadlineText">Filing by 31 December 2026 means no rebate and no extra tax. From 1 January 2027, extra tax starts at 2% of tax payable or ৳3,000, whichever is higher. Online filing at etaxnbr.gov.bd is mandatory for most individual taxpayers. IT income may be exempt until 30 June 2027, but filing is still compulsory.</p>
+<p id="deadlineText">The no-extra-tax window closed on 31 December 2026. Filing in January 2027 now adds extra tax of 2% of tax payable or ৳3,000, whichever is higher, and it rises by quarter, so file as early in January as you can. Online filing at etaxnbr.gov.bd is mandatory for most individual taxpayers. IT income may be exempt until 30 June 2027, but filing is still compulsory.</p>
 </div>
 
 <div class="osgrid" id="stats"></div>
@@ -134,7 +134,7 @@ table.entries{font-size:.92rem}table.entries td{vertical-align:top}
 </section>
 
 <div class="prose">
-<p style="color:var(--mut);font-size:.92rem">By Joy Sutradhar, Software Engineer and Course Coordinator / Mentor at Fridaysoft, Dhaka · Last updated 23 December 2026 · Fees and tax rules checked December 2026. This tool is general information, not tax advice. Confirm your case with NBR, your bank, or a qualified tax consultant.</p>
+<p style="color:var(--mut);font-size:.92rem">By Joy Sutradhar, Software Engineer and Course Coordinator / Mentor at Fridaysoft, Dhaka · Last updated 1 January 2027 · Fees and tax rules checked 1 January 2027. This tool is general information, not tax advice. Confirm your case with NBR, your bank, or a qualified tax consultant.</p>
 
 <h2>Why freelancers in Bangladesh lose money quietly</h2>
 <p>Three leaks, every month. First, platform fees: Fiverr keeps 20% of every order, extra and tip. Upwork charges a variable 0 to 15% per contract, commonly near 10%, shown before you send a proposal. Second, the route home: Payoneer conversion can cost up to 2%, Payoneer to bKash about 3% plus $1, Upwork direct to local bank $0.99, a USD wire a flat $50. PayPal does not serve Bangladesh for receiving, which is why these routes decide your real income. Third, the money you never claim: individual freelancers exporting software and IT-enabled services can receive 2.5% cash assistance on earnings from 1 July 2026 to 30 June 2027, claimed through your bank. On ৳10 lakh of bank-routed earnings, that is about ৳25,000 left on the table.</p>
@@ -168,7 +168,7 @@ table.entries{font-size:.92rem}table.entries td{vertical-align:top}
 <h3>Where is my data stored?</h3>
 <p>Only in your browser, in localStorage. No account, no upload. Export the CSV regularly, because clearing browser data clears the dashboard.</p>
 <h3>What should I do next?</h3>
-<p>Add this tax year's entries, check the incentive pending number, finish the document checklist, then file on etaxnbr.gov.bd before 31 December. If you teach or learn freelancing, my <a href="../blog/ai-automation-course-bangladesh.html">AI automation course roadmap for Bangladesh</a> and the <a href="./">free Bangladesh tools hub</a> are the next stops.</p>
+<p>Add this tax year's entries, check the incentive pending number, finish the document checklist, then file on etaxnbr.gov.bd as early in January as you can, before the extra tax rises again. If you teach or learn freelancing, my <a href="../blog/ai-automation-course-bangladesh.html">AI automation course roadmap for Bangladesh</a> and the <a href="./">free Bangladesh tools hub</a> are the next stops.</p>
 </div>
 
 <footer class="foot"><span>Built by <a href="../about.html">Joy Sutradhar</a>, Fridaysoft, Dhaka.</span>
@@ -254,12 +254,12 @@ function renderDocs(){
  w.querySelectorAll("input").forEach(function(i){i.onchange=function(){state.docs[i.dataset.doc]=i.checked;save();renderDocs();}});
  var done=DOCS.filter(function(d){return state.docs[d[0]]}).length;
  document.getElementById("docScore").innerHTML="<strong>"+done+" of "+DOCS.length+" documents ready.</strong> "+
-  (done===DOCS.length?"You are ready to file and to claim. Keep copies together.":"Missing papers are the usual reason returns and incentive claims stall. Finish this list before 31 December.");
+  (done===DOCS.length?"You are ready to file and to claim. Keep copies together.":"Missing papers are the usual reason returns and incentive claims stall. Finish this list and file in January, before the extra tax rises.");
 }
 var TAX_ADVICE={
- "not-started":"Start with the e-TIN, then register on etaxnbr.gov.bd with your NID-registered mobile. Filing by 31 December 2026 avoids extra tax.",
- "tin-only":"Good, the TIN is step one. Register on etaxnbr.gov.bd and file before 31 December 2026 to stay in the no-extra-tax window.",
- "draft":"Draft saved is progress, not filed. Submit it and download the acknowledgement and tax certificate before 31 December 2026.",
+ "not-started":"Start with the e-TIN, then register on etaxnbr.gov.bd with your NID-registered mobile. The no-extra-tax window closed on 31 December 2026, so January filing adds extra tax. File early in January.",
+ "tin-only":"Good, the TIN is step one. Register on etaxnbr.gov.bd and file early in January 2027. Extra tax now applies and rises by quarter.",
+ "draft":"Draft saved is progress, not filed. Submit it and download the acknowledgement and tax certificate as early in January 2027 as you can. Extra tax now applies.",
  "filed":"Filed. Keep the acknowledgement and PSR safe, you will need them for bank, visa and trade licence work. Now chase any pending incentive.",
  "first":"First-time filers have a separate clause in the law, but do not gamble on it. Confirm with NBR or a consultant, and file early if you can."};
 function renderTax(){
